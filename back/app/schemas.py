@@ -1,9 +1,16 @@
 import re
 import uuid
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from app.models import Estado, Origen, Rol
 
@@ -168,6 +175,92 @@ class PaginaAuditoria(BaseModel):
     registros: list[AuditoriaSalida]
 
 
+Texto = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=500)]
+Opcion = Annotated[
+    str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)
+]
+
+
+class Pregunta(BaseModel):
+    pregunta: Texto = ""
+    opciones: list[Opcion] = Field(default=[], max_length=4)
+    correcta: int | None = None
+    explicacion: Texto = ""
+
+
+class ParadaNueva(Pregunta):
+    especie_id: uuid.UUID
+
+    @model_validator(mode="after")
+    def pregunta_completa(self) -> Self:
+        if not self.pregunta:
+            self.opciones, self.correcta, self.explicacion = [], None, ""
+        elif len(self.opciones) < 2:
+            raise ValueError("Cada pregunta necesita al menos dos opciones")
+        elif self.correcta is None or not 0 <= self.correcta < len(self.opciones):
+            raise ValueError("Cada pregunta necesita una opción correcta")
+        return self
+
+
+class RecorridoNuevo(BaseModel):
+    nombre: Annotated[
+        str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
+    ]
+    descripcion: Texto = ""
+    publicado: bool = False
+    paradas: list[ParadaNueva] = Field(default=[], max_length=30)
+
+
+class ParadaAdmin(Pregunta):
+    especie_id: uuid.UUID
+    nombre_comun: str
+    # Falso si la ficha dejó de estar publicada: el público no ve esa parada
+    visible: bool
+
+
+class RecorridoAdmin(BaseModel):
+    id: uuid.UUID
+    codigo: str
+    nombre: str
+    descripcion: str
+    publicado: bool
+    direccion: str
+    svg: str
+    paradas: list[ParadaAdmin]
+
+
+class ParadaPublica(Pregunta):
+    codigo: str
+    nombre_comun: str
+    nombre_cientifico: str
+    imagen: str | None
+
+
+class RecorridoResumen(BaseModel):
+    codigo: str
+    nombre: str
+    descripcion: str
+    paradas: int
+    imagen: str | None
+
+
+class RecorridoPublico(BaseModel):
+    codigo: str
+    nombre: str
+    descripcion: str
+    paradas: list[ParadaPublica]
+
+
+class EventoNuevo(BaseModel):
+    termino: bool
+
+
+class RecorridoVisto(BaseModel):
+    nombre: str
+    empezaron: int
+    terminaron: int
+
+
 class FichaVista(BaseModel):
     codigo: str
     nombre_comun: str
@@ -191,6 +284,7 @@ class Estadisticas(BaseModel):
     fichas_publicadas: int
     mas_vistas: list[FichaVista]
     por_dia: list[DiaVisitas]
+    recorridos: list[RecorridoVisto]
 
 
 class Servicio(BaseModel):

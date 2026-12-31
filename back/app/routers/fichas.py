@@ -132,7 +132,7 @@ def etiquetas(
             nombre_comun=comun,
             nombre_cientifico=cientifico,
             direccion=qr.direccion(c),
-            svg=qr.svg(c),
+            svg=qr.svg(qr.direccion(c)),
         )
         for c, comun, cientifico in db.execute(consulta)
     ]

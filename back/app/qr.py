@@ -8,7 +8,11 @@ def direccion(codigo: str) -> str:
     return f"{get_config().sitio_url.rstrip('/')}/fichas/{codigo}?o=qr"
 
 
-def svg(codigo: str) -> str:
+def direccion_recorrido(codigo: str) -> str:
+    return f"{get_config().sitio_url.rstrip('/')}/recorridos/{codigo}"
+
+
+def svg(enlace: str) -> str:
     """Nivel Q: se lee aunque la etiqueta pierda hasta una cuarta parte."""
-    qr = segno.make(direccion(codigo), error="q", micro=False)
+    qr = segno.make(enlace, error="q", micro=False)
     return qr.svg_inline(border=4, omitsize=True, dark="#000", light="#fff")
