@@ -6,13 +6,12 @@ from datetime import timedelta
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-import httpx
 from fastapi import APIRouter, Header, HTTPException, Query
 from sqlalchemy import Date, cast, func, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import joinedload
 
-from app import servicios
+from app import clerk, servicios
 from app.auditoria import registrar
 from app.auth import Admin, ClerkId, CualquierAdmin, Registrado, SuperAdmin
 from app.config import get_config
@@ -36,6 +35,7 @@ from app.schemas import (
     FichaVista,
     PaginaAuditoria,
     Servicio,
+    SesionSalida,
     UsuarioSalida,
 )
 
@@ -60,16 +60,7 @@ def registrarse(clerk_id: ClerkId, db: DB) -> UsuarioSalida:
 
 
 def _datos_de_clerk(clerk_id: str) -> dict[str, str]:
-    try:
-        respuesta = httpx.get(
-            f"https://api.clerk.com/v1/users/{clerk_id}",
-            headers={"Authorization": f"Bearer {get_config().clerk_secret_key}"},
-            timeout=10,
-        )
-        respuesta.raise_for_status()
-    except httpx.HTTPError as e:
-        raise HTTPException(503, "No se pudo consultar Clerk. Intenta de nuevo") from e
-    datos = respuesta.json()
+    datos = clerk.consultar(f"/users/{clerk_id}")
     principal = datos.get("primary_email_address_id")
     correos = datos.get("email_addresses", [])
     correo = next((c["email_address"] for c in correos if c["id"] == principal), "")
@@ -108,6 +99,14 @@ def cambiar_usuario(
         registrar(db, super_admin, "usuario", usuario.id, usuario.nombre, "editar", cambios)
         db.commit()
     return UsuarioSalida.model_validate(usuario)
+
+
+@router.get("/usuarios/{usuario_id}/sesiones", tags=["super admin"])
+def sesiones(usuario_id: uuid.UUID, db: DB, _: SuperAdmin) -> list[SesionSalida]:
+    usuario = db.get(Usuario, usuario_id)
+    if usuario is None:
+        raise HTTPException(404, "No se encontró el usuario")
+    return clerk.sesiones(usuario.clerk_id)
 
 
 @router.get("/auditoria", tags=["auditoría"])

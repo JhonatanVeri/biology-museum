@@ -105,6 +105,15 @@ class UsuarioSalida(Salida):
     creado_en: datetime
 
 
+class SesionSalida(BaseModel):
+    id: str
+    activa: bool
+    inicio: datetime
+    ultima_actividad: datetime
+    dispositivo: str
+    lugar: str
+
+
 class CambioUsuario(BaseModel):
     rol: Rol | None = None
     activo: bool | None = None
