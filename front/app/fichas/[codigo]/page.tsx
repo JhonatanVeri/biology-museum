@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { Descargas } from "@/components/Descargas";
 import { Galeria } from "@/components/Galeria";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { RegistrarVisita } from "@/components/RegistrarVisita";
@@ -66,6 +67,9 @@ export default async function Ficha({ params, searchParams }: Props) {
                 </div>
               ))}
             </dl>
+            <div className="border-t border-borde px-5 py-4 sm:px-7">
+              <Descargas ruta={`/publico/fichas/${f.codigo}`} formatos={["pdf", "imagen"]} />
+            </div>
             <p className="bg-fondo px-5 py-3 text-xs text-tenue sm:px-7">
               Ficha {f.codigo}, versión {f.version}. Actualizada el {fecha(f.actualizada_en)}.
             </p>
