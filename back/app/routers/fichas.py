@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app import cloudinary, documentos, qr, servicios
+from app import cloudinary, darwin_core, documentos, qr, servicios
 from app.auth import Admin
 from app.config import get_config
 from app.db import DB
@@ -132,6 +132,15 @@ def etiquetas(
         )
         for c, comun, cientifico in db.execute(consulta)
     ]
+
+
+@router.get("/darwin-core")
+def exportar_darwin_core(db: DB, _: Admin) -> Response:
+    return Response(
+        darwin_core.csv_de_taxones(db),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="taxones-darwin-core.csv"'},
+    )
 
 
 @router.get("/{especie_id}")

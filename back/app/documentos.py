@@ -46,7 +46,7 @@ from reportlab.platypus import (
 )
 from reportlab.platypus import Image as ImagenPdf
 
-from app import qr
+from app import qr, servicios
 from app.models import EspecieVersion, Estado, ahora
 
 Formato = Literal["pdf", "imagen", "word", "excel"]
@@ -109,6 +109,7 @@ def preparar(version: EspecieVersion) -> Hoja:
     datos = [
         ("Categoría", version.categoria),
         ("Especie", version.especie_nombre),
+        ("Clasificación", servicios.clasificacion(version)),
         ("Medidas", version.medidas),
         ("Estado de conservación", version.estado_conservacion),
         ("Área de distribución", version.area_distribucion),

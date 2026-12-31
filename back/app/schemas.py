@@ -39,6 +39,12 @@ class ContenidoFicha(BaseModel):
     estado_conservacion: Medio = ""
     area_distribucion: Largo = ""
     autor: Corto = ""
+    reino: Medio = ""
+    filo: Medio = ""
+    clase: Medio = ""
+    orden: Medio = ""
+    familia: Medio = ""
+    genero: Medio = ""
 
 
 class ImagenSalida(BaseModel):
