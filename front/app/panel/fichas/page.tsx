@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, QrCode } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Foto } from "@/components/Foto";
@@ -45,9 +45,14 @@ export default function Fichas() {
     <>
       <Titulo
         accion={
-          <Link href="/panel/fichas/nueva" className="boton boton-rojo">
-            <Plus size={18} aria-hidden /> Nueva ficha
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/panel/fichas/etiquetas" className="boton boton-claro">
+              <QrCode size={18} aria-hidden /> Imprimir QR
+            </Link>
+            <Link href="/panel/fichas/nueva" className="boton boton-rojo">
+              <Plus size={18} aria-hidden /> Nueva ficha
+            </Link>
+          </div>
         }
       >
         Fichas

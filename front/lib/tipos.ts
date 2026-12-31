@@ -37,6 +37,14 @@ export type FichaAdmin = {
   versiones: Version[];
 };
 
+export type EtiquetaQR = {
+  codigo: string;
+  nombre_comun: string;
+  nombre_cientifico: string;
+  direccion: string;
+  svg: string;
+};
+
 export type Pagina<T> = { total: number; fichas: T[] };
 
 export type Cuenta = {

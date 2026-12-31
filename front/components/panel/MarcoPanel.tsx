@@ -89,8 +89,8 @@ function Contenido({ children, userId }: { children: React.ReactNode; userId: st
   const seccion = SECCIONES.find((s) => ruta.startsWith(s.ruta));
   return (
     <CuentaContext value={cuenta}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-        <aside className="flex flex-col border-b border-borde bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+      <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr] print:block">
+        <aside className="print:hidden flex flex-col border-b border-borde bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between border-t-4 border-rojo p-4">
             <Marca destino="/panel" />
             <span className="lg:hidden">
@@ -119,7 +119,7 @@ function Contenido({ children, userId }: { children: React.ReactNode; userId: st
             </span>
           </div>
         </aside>
-        <main className="min-w-0 p-4 sm:p-8">
+        <main className="min-w-0 p-4 sm:p-8 print:p-0">
           {seccion && !seccion.roles.includes(rol) ? (
             <Mensaje>No tienes permiso para esta sección.</Mensaje>
           ) : (
