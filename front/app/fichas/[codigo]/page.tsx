@@ -9,6 +9,7 @@ import { MarcoPublico } from "@/components/MarcoPublico";
 import { RegistrarVisita } from "@/components/RegistrarVisita";
 import { api, ErrorApi } from "@/lib/api";
 import { fecha } from "@/lib/fechas";
+import { clasificacion } from "@/lib/taxonomia";
 import type { FichaPublica } from "@/lib/tipos";
 
 const buscarFicha = cache(async (codigo: string) => {
@@ -33,6 +34,7 @@ export default async function Ficha({ params, searchParams }: Props) {
   const datos = [
     ["Categoría", f.categoria],
     ["Especie", f.especie_nombre],
+    ["Clasificación", clasificacion(f)],
     ["Medidas", f.medidas],
     ["Estado de conservación", f.estado_conservacion],
     ["Área de distribución", f.area_distribucion],

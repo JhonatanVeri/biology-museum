@@ -122,6 +122,14 @@ class EspecieVersion(Base):
     area_distribucion: Mapped[str] = mapped_column(Text, default="")
     autor: Mapped[str] = mapped_column(String(160), default="")
 
+    # Clasificación taxonómica, de lo general a lo particular
+    reino: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    filo: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    clase: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    orden: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    familia: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    genero: Mapped[str] = mapped_column(String(80), default="", server_default="")
+
     creada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creada_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
     modificada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))

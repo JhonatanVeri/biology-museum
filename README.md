@@ -67,6 +67,12 @@ La API revisa los permisos en cada petición; ocultar un botón en el front no c
 - El código de la ficha no cambia nunca: es el que va en el QR impreso, que abre
   `/fichas/CODIGO?o=qr`. El `?o=qr` separa esas visitas de las de la web.
 
+## Datos abiertos
+
+Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),
+el estándar de las colecciones biológicas. Es una lista de especies (núcleo *Taxon*). Para publicar los
+ejemplares del museo harían falta otros datos: número de catálogo, fecha y lugar de colecta.
+
 ## Trabajar en el código
 
 - `main` está protegida: cada cambio va en una rama (`feat/…`, `fix/…`) y entra por PR.

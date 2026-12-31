@@ -32,6 +32,22 @@ def contenido(v: EspecieVersion) -> dict[str, str]:
     return {c: getattr(v, c) for c in CAMPOS}
 
 
+RANGOS = {
+    "reino": "Reino",
+    "filo": "filo",
+    "clase": "clase",
+    "orden": "orden",
+    "familia": "familia",
+    "genero": "género",
+}
+
+
+def clasificacion(v: EspecieVersion) -> str:
+    """Por ejemplo: «Reino Animalia, filo Chordata, clase Aves»."""
+    texto = ", ".join(f"{n} {valor}" for r, n in RANGOS.items() if (valor := getattr(v, r)))
+    return texto[:1].upper() + texto[1:]
+
+
 def imagenes(v: EspecieVersion) -> list[ImagenSalida]:
     return [ImagenSalida(orden=i.orden, url=i.imagen.url) for i in v.imagenes]
 

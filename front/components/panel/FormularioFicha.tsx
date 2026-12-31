@@ -15,6 +15,15 @@ const CAMPOS: Campo[] = [
   { nombre: "area_distribucion", rotulo: "Área de distribución", largo: true, max: 5000 },
 ];
 
+const CLASIFICACION: Campo[] = [
+  { nombre: "reino", rotulo: "Reino", max: 80 },
+  { nombre: "filo", rotulo: "Filo", max: 80 },
+  { nombre: "clase", rotulo: "Clase", max: 80 },
+  { nombre: "orden", rotulo: "Orden", max: 80 },
+  { nombre: "familia", rotulo: "Familia", max: 80 },
+  { nombre: "genero", rotulo: "Género", max: 80 },
+];
+
 type Props = {
   inicial?: Contenido;
   guardar: (datos: Contenido) => void;
@@ -24,6 +33,23 @@ type Props = {
 };
 
 export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado }: Props) {
+  const dibujar = ({ nombre, rotulo, obligatorio, largo, max }: Campo) => {
+    const comunes = {
+      name: nombre,
+      defaultValue: inicial?.[nombre],
+      maxLength: max,
+      required: obligatorio,
+      className: "campo mt-1 font-normal disabled:bg-fondo",
+    };
+    return (
+      <label key={nombre} className={`text-sm font-semibold ${largo ? "sm:col-span-2" : ""}`}>
+        {rotulo}
+        {!obligatorio && <span className="font-normal text-tenue"> (opcional)</span>}
+        {largo ? <textarea rows={3} {...comunes} /> : <input {...comunes} />}
+      </label>
+    );
+  };
+
   return (
     <form
       className="tarjeta p-5"
@@ -33,22 +59,14 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
       }}
     >
       <fieldset disabled={bloqueado} className="grid gap-4 sm:grid-cols-2">
-        {CAMPOS.map(({ nombre, rotulo, obligatorio, largo, max }) => {
-          const comunes = {
-            name: nombre,
-            defaultValue: inicial?.[nombre],
-            maxLength: max,
-            required: obligatorio,
-            className: "campo mt-1 font-normal disabled:bg-fondo",
-          };
-          return (
-            <label key={nombre} className={`text-sm font-semibold ${largo ? "sm:col-span-2" : ""}`}>
-              {rotulo}
-              {!obligatorio && <span className="font-normal text-tenue"> (opcional)</span>}
-              {largo ? <textarea rows={3} {...comunes} /> : <input {...comunes} />}
-            </label>
-          );
-        })}
+        {CAMPOS.map(dibujar)}
+      </fieldset>
+      <fieldset disabled={bloqueado} className="mt-6 border-t border-borde pt-4">
+        <legend className="sr-only">Clasificación taxonómica</legend>
+        <h3 aria-hidden className="mb-3 font-bold">
+          Clasificación taxonómica
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-3">{CLASIFICACION.map(dibujar)}</div>
       </fieldset>
       {!bloqueado && (
         <button className="boton boton-rojo mt-5" disabled={guardando}>

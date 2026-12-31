@@ -11,6 +11,12 @@ export type Contenido = {
   estado_conservacion: string;
   area_distribucion: string;
   autor: string;
+  reino: string;
+  filo: string;
+  clase: string;
+  orden: string;
+  familia: string;
+  genero: string;
 };
 
 export type FotoGaleria = { id: string; url: string };
