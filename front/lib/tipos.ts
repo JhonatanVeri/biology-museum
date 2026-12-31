@@ -30,6 +30,32 @@ export type FichaPublica = Contenido & {
   imagenes: Imagen[];
 };
 
+export type RecorridoResumen = {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  paradas: number;
+  imagen: string | null;
+};
+
+export type ParadaPublica = {
+  codigo: string;
+  nombre_comun: string;
+  nombre_cientifico: string;
+  imagen: string | null;
+  pregunta: string;
+  opciones: string[];
+  correcta: number | null;
+  explicacion: string;
+};
+
+export type RecorridoPublico = {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  paradas: ParadaPublica[];
+};
+
 export type Version = Contenido & {
   numero: number;
   estado: Estado;

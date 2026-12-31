@@ -74,6 +74,12 @@ se muestra qué filas sirven y cuáles tienen problemas; al confirmar, las buena
 especies que ya existen con el mismo nombre científico se omiten, así que volver a subir un archivo
 corregido no duplica nada. Las fotos se agregan después, ficha por ficha.
 
+## Recorridos
+
+Los admins arman rutas por varias especies, con una pregunta opcional en cada parada. Cada recorrido tiene
+su QR para la entrada del museo y se sigue sin cuenta. Si una ficha deja de estar publicada, su parada
+se salta sola.
+
 ## Datos abiertos
 
 Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),
