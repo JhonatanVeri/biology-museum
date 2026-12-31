@@ -4,6 +4,8 @@ import { Foto } from "@/components/Foto";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { Portada } from "@/components/Portada";
 import { api } from "@/lib/api";
+import { enIdioma, traducirValor } from "@/lib/idioma";
+import { idiomaActual } from "@/lib/idioma-servidor";
 import type { FichaPublica, Pagina } from "@/lib/tipos";
 
 const POR_PAGINA = 24;
@@ -32,6 +34,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
     pagina: String(filtros.pagina),
     por_pagina: String(POR_PAGINA),
   });
+  const { idioma, t } = await idiomaActual();
   const [{ total, fichas }, categorias, fotos] = await Promise.all([
     // Las búsquedas no se guardan: cada texto distinto ocuparía su propia copia
     api<Pagina<FichaPublica>>(`/publico/fichas?${p}`, { revalidar: filtros.buscar ? 0 : 60 }),
@@ -50,10 +53,10 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-            Las especies del museo, ficha por ficha
+            {t.titulo}
           </h1>
           <p className="mt-4 max-w-xl text-base text-white/88 sm:text-lg">
-            Busca una especie o escanea el código QR que encuentras junto a cada ejemplar.
+            {t.entrada}
           </p>
         </div>
       </section>
@@ -63,7 +66,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
           <form action="/" role="search" className="flex gap-2">
             {filtros.categoria && <input type="hidden" name="categoria" value={filtros.categoria} />}
             <label className="sr-only" htmlFor="buscar">
-              Buscar por nombre común o científico
+              {t.buscarEtiqueta}
             </label>
             <input
               id="buscar"
@@ -71,16 +74,16 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
               type="search"
               key={filtros.buscar}
               defaultValue={filtros.buscar}
-              placeholder="Nombre común o científico"
+              placeholder={t.buscarEjemplo}
               className="campo"
             />
             <button className="boton boton-rojo">
               <Search size={18} aria-hidden />
-              <span className="max-sm:sr-only">Buscar</span>
+              <span className="max-sm:sr-only">{t.buscar}</span>
             </button>
           </form>
           {categorias.length > 0 && (
-            <nav aria-label="Categorías" className="mt-4 flex flex-wrap gap-2">
+            <nav aria-label={t.categorias} className="mt-4 flex flex-wrap gap-2">
               {["", ...categorias].map((c) => (
                 <Link
                   key={c}
@@ -88,7 +91,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
                   aria-current={c === filtros.categoria ? "true" : undefined}
                   className="inline-flex min-h-10 items-center rounded-full border border-borde bg-white px-4 text-sm font-medium hover:border-biologia aria-[current]:border-biologia aria-[current]:bg-biologia aria-[current]:text-white"
                 >
-                  {c || "Todas"}
+                  {c ? traducirValor(c, idioma) : t.todas}
                 </Link>
               ))}
             </nav>
@@ -96,20 +99,18 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
         </div>
 
         <p className="mb-6 mt-12 text-sm font-semibold text-tenue" role="status">
-          {total === 1 ? "1 especie" : `${total} especies`}
-          {filtros.buscar && ` para «${filtros.buscar}»`}
+          {total} {total === 1 ? t.una : t.varias}
+          {filtros.buscar && ` ${t.para} «${filtros.buscar}»`}
         </p>
 
         {fichas.length === 0 ? (
           <div className="tarjeta p-12 text-center">
             <p className="font-semibold">
-              {filtros.buscar || filtros.categoria
-                ? "Ninguna especie coincide con tu búsqueda."
-                : "Todavía no hay fichas publicadas."}
+              {filtros.buscar || filtros.categoria ? t.sinResultados : t.sinFichas}
             </p>
             {(filtros.buscar || filtros.categoria) && (
               <Link href="/" className="boton boton-claro mt-4">
-                Ver todas las especies
+                {t.verTodas}
               </Link>
             )}
           </div>
@@ -129,12 +130,12 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
                       prioridad={i < 2}
                     />
                     <span className="vidrio-foto absolute bottom-2 left-2 rounded-full px-4 py-1 text-xs font-semibold">
-                      {f.categoria}
+                      {traducirValor(f.categoria, idioma)}
                     </span>
                   </span>
                   <span className="block p-4 sm:p-6">
                     <span className="block text-base font-bold text-azul group-hover:text-rojo sm:text-lg">
-                      {f.nombre_comun}
+                      {enIdioma(idioma, f.nombre_comun, f.nombre_comun_en)}
                     </span>
                     <i className="mt-1 block text-sm text-tenue">{f.nombre_cientifico}</i>
                   </span>
@@ -145,24 +146,24 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
         )}
 
         {paginas > 1 && (
-          <nav aria-label="Páginas" className="mt-8 flex items-center justify-center gap-4 text-sm">
+          <nav aria-label={t.paginas} className="mt-8 flex items-center justify-center gap-4 text-sm">
             {filtros.pagina > 1 && (
               <Link
                 className="boton boton-claro"
                 href={enlace({ ...filtros, pagina: filtros.pagina - 1 })}
               >
-                Anterior
+                {t.anterior}
               </Link>
             )}
             <span>
-              Página {filtros.pagina} de {paginas}
+              {t.pagina} {filtros.pagina} {t.de} {paginas}
             </span>
             {filtros.pagina < paginas && (
               <Link
                 className="boton boton-claro"
                 href={enlace({ ...filtros, pagina: filtros.pagina + 1 })}
               >
-                Siguiente
+                {t.siguiente}
               </Link>
             )}
           </nav>

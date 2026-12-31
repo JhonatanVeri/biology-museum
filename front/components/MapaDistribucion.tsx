@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useIdioma } from "./Idioma";
 
 const BASE = "https://tile.gbif.org/4326/omt/0";
 const CAPA = "https://api.gbif.org/v2/map/occurrence/density/0";
@@ -10,6 +11,7 @@ type Estado = "sin-pedir" | "cargando" | "sin-datos" | { clave: number };
 /** Dónde se ha registrado la especie según GBIF. No se pide nada hasta que alguien lo abre. */
 export function MapaDistribucion({ nombre }: { nombre: string }) {
   const [estado, setEstado] = useState<Estado>("sin-pedir");
+  const { t } = useIdioma();
 
   async function cargar() {
     if (estado !== "sin-pedir") return;
@@ -29,19 +31,19 @@ export function MapaDistribucion({ nombre }: { nombre: string }) {
   return (
     <details className="tarjeta mt-8 overflow-hidden" onToggle={(e) => e.currentTarget.open && cargar()}>
       <summary className="flex min-h-14 cursor-pointer items-center px-6 font-bold text-azul">
-        Dónde se ha registrado en el mundo
+        {t.mapa}
       </summary>
       <div className="border-t border-borde p-4 sm:p-6" role="status">
-        {estado === "cargando" && <p className="text-tenue">Cargando el mapa…</p>}
+        {estado === "cargando" && <p className="text-tenue">{t.cargandoMapa}</p>}
         {estado === "sin-datos" && (
-          <p className="text-tenue">No hay un mapa disponible para esta especie.</p>
+          <p className="text-tenue">{t.sinMapa}</p>
         )}
         {typeof estado === "object" && (
           <figure>
             <div
               className="grid grid-cols-2 overflow-hidden rounded-lg"
               role="img"
-              aria-label={`Mapa mundial con los registros de ${nombre}`}
+              aria-label={`${t.mapaDe} ${nombre}`}
             >
               {[0, 1].map((x) => (
                 <span key={x} className="relative block aspect-square">
@@ -57,7 +59,7 @@ export function MapaDistribucion({ nombre }: { nombre: string }) {
               ))}
             </div>
             <figcaption className="mt-2 text-xs text-tenue">
-              Registros reunidos por{" "}
+              {t.registrosDe}{" "}
               <a
                 href={`https://www.gbif.org/species/${estado.clave}`}
                 target="_blank"
@@ -66,7 +68,7 @@ export function MapaDistribucion({ nombre }: { nombre: string }) {
               >
                 GBIF.org
               </a>
-              . Mapa © OpenMapTiles y colaboradores de OpenStreetMap.
+              . {t.creditosMapa}
             </figcaption>
           </figure>
         )}

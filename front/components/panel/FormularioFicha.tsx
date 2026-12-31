@@ -40,6 +40,13 @@ const EJEMPLAR: Campo[] = [
   { nombre: "lugar_colecta", rotulo: "Lugar de colecta", largo: true, max: 5000 },
 ];
 
+const DIVULGACION: Campo[] = [
+  { nombre: "resumen_sencillo", rotulo: "En palabras sencillas", largo: true, max: 5000 },
+  { nombre: "nombre_comun_en", rotulo: "Nombre común en inglés", max: 160 },
+  { nombre: "resumen_sencillo_en", rotulo: "En palabras sencillas (inglés)", largo: true, max: 5000 },
+  { nombre: "area_distribucion_en", rotulo: "Área de distribución en inglés", largo: true, max: 5000 },
+];
+
 type Props = {
   inicial?: Contenido;
   guardar: (datos: Contenido) => void;
@@ -94,6 +101,16 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
           El lugar de colecta no se publica si la especie está amenazada.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">{EJEMPLAR.map(dibujar)}</div>
+      </fieldset>
+      <fieldset disabled={bloqueado} className="mt-6 border-t border-borde pt-4">
+        <legend className="sr-only">Para el público</legend>
+        <h3 aria-hidden className="mb-2 font-bold">
+          Para el público
+        </h3>
+        <p className="mb-4 text-sm text-tenue">
+          Un texto corto para colegios y visitantes. Lo que no tenga inglés se muestra en español.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">{DIVULGACION.map(dibujar)}</div>
       </fieldset>
       {!bloqueado && (
         <button className="boton boton-rojo mt-5" disabled={guardando}>

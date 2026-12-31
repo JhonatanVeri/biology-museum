@@ -92,6 +92,14 @@ Cada ficha puede decir en qué sala y vitrina está (los recorridos la muestran)
 El lugar de colecta de una especie amenazada no se publica. La ficha ofrece un mapa de los registros
 de la especie en [GBIF](https://www.gbif.org), que solo se carga al abrirlo.
 
+## Público: inglés, texto sencillo y sin internet
+
+El sitio público se puede ver en español o inglés. Cada ficha admite un texto «En palabras sencillas»
+y nombre, texto y distribución en inglés; lo que falte se muestra en español. Las preguntas de los
+recorridos y las descargas están solo en español. Hay un glosario en `/glosario`.
+
+Las páginas ya visitadas se guardan en el dispositivo (`front/public/sw.js`) y abren sin internet.
+
 ## Datos abiertos
 
 Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),

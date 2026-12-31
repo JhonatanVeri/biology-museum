@@ -69,6 +69,7 @@ def _publico(recorrido: Recorrido) -> RecorridoPublico:
                 nombre_comun=v.nombre_comun,
                 nombre_cientifico=v.nombre_cientifico,
                 imagen=_imagen(v),
+                nombre_comun_en=v.nombre_comun_en,
                 sala=v.sala,
                 vitrina=v.vitrina,
             )

@@ -2,6 +2,7 @@
 
 import { Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useIdioma } from "./Idioma";
 
 const sinCambios = () => () => {};
 const hayVoz = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -18,6 +19,7 @@ export function Escuchar({ textos }: { textos: string[] }) {
   const [fallo, setFallo] = useState(false);
   // Al detener o empezar de nuevo, lo que quede de la lectura anterior ya no cuenta
   const lectura = useRef(0);
+  const { idioma, t } = useIdioma();
 
   useEffect(
     () => () => {
@@ -39,16 +41,18 @@ export function Escuchar({ textos }: { textos: string[] }) {
     speechSynthesis.cancel();
     const esta = ++lectura.current;
     const voces = speechSynthesis.getVoices();
+    const [preferida, parecidas] =
+      idioma === "en" ? ["en-US", /^en[-_](GB|CA|AU)/] : ["es-CO", /^es[-_](MX|US|419)/];
     const voz =
-      voces.find((v) => v.lang.replace("_", "-") === "es-CO") ??
-      voces.find((v) => /^es[-_](MX|US|419)/.test(v.lang)) ??
-      voces.find((v) => v.lang.startsWith("es"));
+      voces.find((v) => v.lang.replace("_", "-") === preferida) ??
+      voces.find((v) => parecidas.test(v.lang)) ??
+      voces.find((v) => v.lang.startsWith(idioma));
     const cola = frases(textos);
     setFallo(false);
     setLeyendo(true);
     cola.forEach((texto, n) => {
       const frase = new SpeechSynthesisUtterance(texto);
-      frase.lang = voz?.lang ?? "es-CO";
+      frase.lang = voz?.lang ?? preferida;
       if (voz) frase.voice = voz;
       frase.rate = 0.95;
       frase.onend = () => {
@@ -67,11 +71,11 @@ export function Escuchar({ textos }: { textos: string[] }) {
     <div>
       <button className="boton boton-rojo w-full" onClick={leyendo ? detener : leer}>
         {leyendo ? <Square size={16} aria-hidden /> : <Volume2 size={18} aria-hidden />}
-        {leyendo ? "Detener" : "Escuchar esta ficha"}
+        {leyendo ? t.detener : t.escuchar}
       </button>
       {fallo && (
         <p role="alert" className="mt-2 text-sm text-rojo">
-          Este dispositivo no pudo leer la ficha en voz alta.
+          {t.sinVoz}
         </p>
       )}
     </div>

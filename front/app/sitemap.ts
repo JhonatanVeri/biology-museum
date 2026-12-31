@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITIO },
     { url: `${SITIO}/recorridos` },
+    { url: `${SITIO}/glosario` },
     ...fichas.map((f) => ({ url: `${SITIO}/fichas/${f.codigo}`, lastModified: f.actualizada_en })),
     ...recorridos.map((r) => ({ url: `${SITIO}/recorridos/${r.codigo}` })),
   ];

@@ -4,9 +4,11 @@ import { ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { enIdioma } from "@/lib/idioma";
 import { ubicacion } from "@/lib/museo";
 import type { ParadaPublica, RecorridoPublico } from "@/lib/tipos";
 import { Foto } from "./Foto";
+import { useIdioma } from "./Idioma";
 
 /** Parada actual y qué respondió en cada una, por código de ficha. */
 type Avance = { parada: number; respuestas: Record<string, number> };
@@ -35,6 +37,7 @@ function guardarAvance(codigo: string, avance: Avance | null) {
 export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) {
   const { codigo, paradas } = recorrido;
   const [avance, setAvance] = useState<Avance | null>(null);
+  const { idioma, t } = useIdioma();
   const titulo = useRef<HTMLHeadingElement>(null);
   const parada = avance?.parada;
 
@@ -83,14 +86,14 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
           </div>
           <div className="p-6 sm:p-8">
             <p className="text-sm font-semibold text-biologia">
-              Recorrido de {paradas.length === 1 ? "1 parada" : `${paradas.length} paradas`}
+              {t.recorridoDe} {paradas.length} {paradas.length === 1 ? t.parada : t.paradas}
             </p>
             <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-azul">{recorrido.nombre}</h1>
             {recorrido.descripcion && (
               <p className="mt-4 whitespace-pre-line">{recorrido.descripcion}</p>
             )}
             <button className="boton boton-rojo mt-6 w-full text-base" onClick={empezar}>
-              Empezar <ArrowRight size={18} aria-hidden />
+              {t.empezar} <ArrowRight size={18} aria-hidden />
             </button>
           </div>
         </div>
@@ -105,20 +108,20 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
       <section className="mx-auto max-w-2xl px-4 pt-6 text-center sm:pt-10">
         <div className="tarjeta p-8">
           <h1 ref={titulo} tabIndex={-1} className="text-3xl font-bold text-azul outline-none">
-            Terminaste el recorrido
+            {t.terminaste}
           </h1>
           {preguntas.length > 0 && (
             <p className="mt-4 text-lg">
-              Acertaste <b>{aciertos}</b> de <b>{preguntas.length}</b>{" "}
-              {preguntas.length === 1 ? "pregunta" : "preguntas"}.
+              {t.acertaste} <b>{aciertos}</b> {t.de} <b>{preguntas.length}</b>{" "}
+              {preguntas.length === 1 ? t.pregunta : t.preguntas}.
             </p>
           )}
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
             <button className="boton boton-claro" onClick={() => setAvance(null)}>
-              Repetir
+              {t.repetir}
             </button>
             <Link href="/recorridos" className="boton boton-rojo">
-              Ver otros recorridos
+              {t.otrosRecorridos}
             </Link>
           </div>
         </div>
@@ -132,7 +135,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
   return (
     <section className="mx-auto max-w-2xl px-4 pt-8">
       <p className="mb-2 text-sm font-semibold text-tenue">
-        Parada {avance.parada + 1} de {paradas.length}
+        {t.paradaNumero} {avance.parada + 1} {t.de} {paradas.length}
       </p>
       <div className="mb-4 flex gap-1" aria-hidden>
         {paradas.map((x, n) => (
@@ -147,7 +150,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
           <Foto
             key={p.codigo}
             url={p.imagen ?? undefined}
-            alt={p.nombre_comun}
+            alt={enIdioma(idioma, p.nombre_comun, p.nombre_comun_en)}
             tamanos="(min-width: 700px) 670px, 100vw"
             prioridad
             completa
@@ -155,18 +158,18 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
         </div>
         <div className="p-6">
           <h1 ref={titulo} tabIndex={-1} className="text-2xl font-bold text-azul outline-none">
-            {p.nombre_comun}
+            {enIdioma(idioma, p.nombre_comun, p.nombre_comun_en)}
           </h1>
           <p className="italic text-tenue">{p.nombre_cientifico}</p>
           <p className="mt-4">
-            Busca este ejemplar en el museo.{" "}
-            {(p.sala || p.vitrina) && <b>{ubicacion(p.sala, p.vitrina)}. </b>}
+            {t.buscaEjemplar}{" "}
+            {(p.sala || p.vitrina) && <b>{ubicacion(p.sala, p.vitrina, idioma)}. </b>}
             <Link
               href={`/fichas/${p.codigo}`}
               target="_blank"
               className="font-semibold text-azul underline underline-offset-4"
             >
-              Ver su ficha
+              {t.verFicha}
             </Link>
           </p>
           {p.pregunta && (
@@ -184,7 +187,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
             disabled={Boolean(p.pregunta) && respuesta === undefined}
             onClick={() => seguir(avance)}
           >
-            {ultima ? "Terminar" : "Siguiente parada"} <ArrowRight size={18} aria-hidden />
+            {ultima ? t.terminar : t.siguienteParada} <ArrowRight size={18} aria-hidden />
           </button>
         </div>
       </div>
@@ -200,6 +203,7 @@ type PropsTrivia = {
 
 function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
   const respondida = respuesta !== undefined;
+  const { t } = useIdioma();
   const acerto = respuesta === p.correcta;
   return (
     <div className="mt-6 border-t border-borde pt-6">
@@ -222,8 +226,8 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
                 }`}
               >
                 {opcion}
-                {correcta && <Check size={18} className="shrink-0" aria-label="Correcta" />}
-                {equivocada && <X size={18} className="shrink-0" aria-label="Tu respuesta" />}
+                {correcta && <Check size={18} className="shrink-0" aria-label={t.correcta} />}
+                {equivocada && <X size={18} className="shrink-0" aria-label={t.tuRespuesta} />}
               </button>
             </li>
           );
@@ -232,7 +236,7 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
       <p role="status" className="mt-4">
         {respondida && (
           <>
-            <b>{acerto ? "¡Correcto!" : "No era esa."}</b> {p.explicacion}
+            <b>{acerto ? t.acierto : t.fallo}</b> {p.explicacion}
           </>
         )}
       </p>

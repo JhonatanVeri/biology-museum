@@ -23,6 +23,10 @@ export type Contenido = {
   fecha_colecta: string;
   lugar_colecta: string;
   colector: string;
+  resumen_sencillo: string;
+  nombre_comun_en: string;
+  resumen_sencillo_en: string;
+  area_distribucion_en: string;
 };
 
 export type FotoGaleria = { id: string; url: string };
@@ -45,6 +49,7 @@ export type RecorridoResumen = {
 };
 
 export type ParadaPublica = {
+  nombre_comun_en: string;
   sala: string;
   vitrina: string;
   codigo: string;

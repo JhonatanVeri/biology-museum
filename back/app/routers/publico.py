@@ -67,6 +67,7 @@ def listar(
                 EspecieVersion.nombre_comun,
                 EspecieVersion.nombre_cientifico,
                 EspecieVersion.especie_nombre,
+                EspecieVersion.nombre_comun_en,
             )
         )
     if categoria:

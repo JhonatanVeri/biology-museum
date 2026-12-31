@@ -1,5 +1,6 @@
 from app import visitas
 from app.models import Visita
+from tests.conftest import FICHA
 
 
 def test_la_busqueda_no_distingue_tildes(ana, visitante, publicada):
@@ -18,3 +19,10 @@ def test_las_visitas_tienen_un_limite(visitante, publicada, db, monkeypatch):
     assert len(guardadas) == 3
     # No se guarda la IP, solo un resumen
     assert all(len(v.visitante) == 64 for v in guardadas)
+
+
+def test_se_busca_tambien_por_el_nombre_en_ingles(ana, visitante, publicada):
+    ficha = FICHA | {"nombre_comun_en": "Andean condor", "resumen_sencillo": "Un ave muy grande."}
+    ana("PUT", f"/fichas/{publicada['id']}/versiones/1", json=ficha)
+    (hallada,) = visitante("GET", "/publico/fichas", params={"buscar": "andean"})["fichas"]
+    assert hallada["resumen_sencillo"] == "Un ave muy grande."
