@@ -5,7 +5,7 @@ import uuid
 from datetime import timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import delete, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import cloudinary
@@ -54,6 +54,21 @@ def imagenes(v: EspecieVersion) -> list[ImagenSalida]:
 
 def escapar_like(texto: str) -> str:
     return texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+CON_TILDE, SIN_TILDE = "áéíóúüñ", "aeiouun"
+
+
+def coincide(texto: str, *columnas) -> ColumnElement[bool]:
+    """Busca sin importar mayúsculas ni tildes: «condor» encuentra «Cóndor»."""
+    plano = texto.strip().lower().translate(str.maketrans(CON_TILDE, SIN_TILDE))
+    patron = f"%{escapar_like(plano)}%"
+    return or_(
+        *(
+            func.translate(func.lower(c), CON_TILDE, SIN_TILDE).like(patron, escape="\\")
+            for c in columnas
+        )
+    )
 
 
 def buscar_especie(db: Session, especie_id: uuid.UUID, *, eliminada: bool = False) -> Especie:

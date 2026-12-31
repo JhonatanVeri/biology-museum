@@ -80,6 +80,12 @@ Los admins arman rutas por varias especies, con una pregunta opcional en cada pa
 su QR para la entrada del museo y se sigue sin cuenta. Si una ficha deja de estar publicada, su parada
 se salta sola.
 
+## Visitas y buscadores
+
+La búsqueda ignora tildes. De una misma conexión se cuentan hasta 40 visitas por ficha y 400 en total
+cada hora; no se guarda la IP. El catálogo público reutiliza las respuestas hasta un minuto, así que un
+cambio puede tardar eso en verse. El mapa del sitio está en `/sitemap.xml`.
+
 ## Datos abiertos
 
 Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),

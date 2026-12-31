@@ -2,15 +2,15 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Response
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from sqlalchemy import func, select
 from sqlalchemy.orm import contains_eager, selectinload
 
-from app import documentos
+from app import documentos, visitas
 from app.db import DB
 from app.models import Especie, EspecieVersion, Estado, VersionImagen, Visita
 from app.schemas import FichaPublica, PaginaPublica, VisitaNueva
-from app.servicios import contenido, escapar_like, imagenes
+from app.servicios import coincide, contenido, imagenes
 
 router = APIRouter(prefix="/publico", tags=["público"])
 
@@ -61,12 +61,12 @@ def listar(
 ) -> PaginaPublica:
     filtros = [*VISIBLE]
     if buscar.strip():
-        patron = f"%{escapar_like(buscar.strip())}%"
         filtros.append(
-            or_(
-                EspecieVersion.nombre_comun.ilike(patron, escape="\\"),
-                EspecieVersion.nombre_cientifico.ilike(patron, escape="\\"),
-                EspecieVersion.especie_nombre.ilike(patron, escape="\\"),
+            coincide(
+                buscar,
+                EspecieVersion.nombre_comun,
+                EspecieVersion.nombre_cientifico,
+                EspecieVersion.especie_nombre,
             )
         )
     if categoria:
@@ -98,11 +98,14 @@ def descargar(codigo: str, formato: Literal["pdf", "imagen"], db: DB) -> Respons
 
 
 @router.post("/fichas/{codigo}/visitas", status_code=204)
-def registrar_visita(codigo: str, visita: VisitaNueva, db: DB) -> None:
+def registrar_visita(codigo: str, visita: VisitaNueva, peticion: Request, db: DB) -> None:
     especie_id = db.scalar(
         select(Especie.id).join(Especie.versiones).where(*VISIBLE, Especie.codigo == codigo)
     )
     if especie_id is None:
         raise HTTPException(404, "Esta ficha no existe o no está publicada")
-    db.add(Visita(especie_id=especie_id, origen=visita.origen))
-    db.commit()
+    visitante = visitas.huella(peticion)
+    # Pasado el límite se responde igual: quien infla el conteo no se entera
+    if visitas.cabe(db, visitante, especie_id):
+        db.add(Visita(especie_id=especie_id, origen=visita.origen, visitante=visitante))
+        db.commit()

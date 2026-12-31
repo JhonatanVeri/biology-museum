@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { MUSEO, UNIVERSIDAD } from "@/lib/museo";
+import { SITIO } from "@/lib/sitio";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITIO),
+  openGraph: { siteName: MUSEO, locale: "es_CO", images: ["/escudo.png"] },
   title: {
     default: `${MUSEO} · ${UNIVERSIDAD}`,
     template: "%s · Museo José Celestino Mutis",

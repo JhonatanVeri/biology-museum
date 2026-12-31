@@ -33,10 +33,11 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
     por_pagina: String(POR_PAGINA),
   });
   const [{ total, fichas }, categorias, fotos] = await Promise.all([
-    api<Pagina<FichaPublica>>(`/publico/fichas?${p}`),
-    api<string[]>("/publico/categorias"),
+    // Las búsquedas no se guardan: cada texto distinto ocuparía su propia copia
+    api<Pagina<FichaPublica>>(`/publico/fichas?${p}`, { revalidar: filtros.buscar ? 0 : 60 }),
+    api<string[]>("/publico/categorias", { revalidar: 60 }),
     // Las fotos son un adorno: si fallan, el catálogo se ve igual
-    api<string[]>("/publico/galeria").catch(() => []),
+    api<string[]>("/publico/galeria", { revalidar: 60 }).catch(() => []),
   ]);
   const paginas = Math.ceil(total / POR_PAGINA);
 
