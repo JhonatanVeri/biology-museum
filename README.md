@@ -1,0 +1,113 @@
+# Museo de Biología · Universidad de Pamplona
+
+Fichas taxonómicas del museo: catálogo público, códigos QR y panel de administración.
+
+| Carpeta | Qué es | Dónde se publica |
+| --- | --- | --- |
+| `front/` | Next.js 16, Tailwind 4, Clerk | Vercel |
+| `back/` | FastAPI, SQLAlchemy 2, Alembic | Vercel (otro proyecto) |
+| Base de datos | PostgreSQL 16 | Neon |
+| Fotos | Cloudinary | Cloudinary |
+
+## Empezar
+
+Necesitas Docker.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+En otra terminal, carga tres fichas de ejemplo:
+
+```bash
+docker compose exec back python -m app.cli ejemplos
+```
+
+- Sitio: <http://localhost:3000>
+- API y su documentación: <http://localhost:8000/docs>
+
+Para empezar de cero: `docker compose down -v`.
+
+### Activar el panel
+
+1. Crea una aplicación en [Clerk](https://dashboard.clerk.com) y copia sus claves al `.env`.
+2. Para subir fotos, agrega también las de Cloudinary.
+3. Reinicia con `docker compose up`, entra a <http://localhost:3000/panel> y regístrate.
+4. Nombra al primer super admin:
+
+   ```bash
+   docker compose exec back python -m app.cli super-admin tu-correo@unipamplona.edu.co
+   ```
+
+Las demás cuentas las aprueba el super admin desde **Usuarios**.
+
+## Roles
+
+| | Visitante | Admin | Super admin |
+| --- | --- | --- | --- |
+| Ver fichas publicadas | Sí | Sí | Sí |
+| Crear, editar, publicar y eliminar fichas | | Sí | |
+| Estadísticas de visitas | | Sí | |
+| Auditoría | | La propia | La de todos |
+| Usuarios y estado del sistema | | | Sí |
+
+La API revisa los permisos en cada petición; ocultar un botón en el front no cuenta como seguridad.
+
+## Cómo funcionan las fichas
+
+- Cada ficha (`especies`) tiene versiones (`especie_versiones`). Solo una está vigente, sea publicada
+  o privada, y puede haber un borrador a la vez. La base de datos lo garantiza.
+- Al publicar una versión, la anterior queda como antigua. Volver atrás es publicar la antigua.
+- Las versiones comparten fotos. Cambiar o quitar una foto afecta solo a esa versión.
+- Las fichas eliminadas pasan 30 días en la papelera. Una tarea diaria las borra después, con sus fotos.
+- El código de la ficha no cambia nunca: es el que irá impreso. La dirección para el QR es
+  `/fichas/CODIGO?o=qr`; el `?o=qr` separa esas visitas de las de la web.
+
+## Trabajar en el código
+
+- `main` está protegida: cada cambio va en una rama (`feat/…`, `fix/…`) y entra por PR.
+- Commits en inglés con [Conventional Commits](https://www.conventionalcommits.org), sin coautores.
+
+```bash
+# Back: pruebas (necesitan la base de Docker encendida)
+docker compose exec db createdb -U museo museo_pruebas    # solo la primera vez
+cd back && python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+pytest && ruff check .
+
+# Nueva migración, después de cambiar app/models.py
+alembic revision --autogenerate -m "describe el cambio"
+
+# Front
+cd front && npm install
+npm run lint && npm run tipos && npm run build
+```
+
+## Publicar
+
+1. **Neon:** crea la base y guarda dos direcciones: la *pooled* y la directa.
+2. **Vercel, back:** proyecto nuevo con carpeta raíz `back`. Variables de `back/.env.example`, con
+   `ENTORNO=produccion`, la dirección *pooled* y la URL del front en `ORIGENES_PERMITIDOS`.
+3. **Vercel, front:** otro proyecto con carpeta raíz `front`. Variables de `front/.env.example`, con la
+   URL del back en `NEXT_PUBLIC_API_URL`.
+4. **Migraciones:** en GitHub crea el secreto `DATABASE_URL_DIRECTA` y la variable `DESPLIEGUE=si`.
+   Desde ahí, cada cambio en `main` actualiza la base.
+
+En las vistas previas de los PR se ve el catálogo, pero el panel rechaza la sesión hasta que agregues
+la dirección de la vista previa a `ORIGENES_PERMITIDOS`.
+
+## Identidad visual
+
+Los colores están en `front/app/globals.css`. Falta confirmar:
+
+- [ ] `--color-biologia`: es provisional, va el color del logo del programa.
+- [ ] `--color-azul`: el código exacto del azul institucional.
+- [ ] Cuál logo de Biología está vigente y si el museo tiene uno propio.
+
+## Qué falta
+
+- [ ] Generar el QR de cada ficha para imprimirlo
+- [ ] Descargas: PDF e imagen para visitantes; PDF, Excel, Word e imagen para admins
+- [ ] Historial de sesiones para el super admin
+- [ ] Confirmar con el museo los campos exactos de la ficha
