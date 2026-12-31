@@ -3,11 +3,11 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, HTTPException, Query, Response, UploadFile
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app import cloudinary, darwin_core, documentos, qr, servicios
+from app import cloudinary, darwin_core, documentos, importacion, qr, servicios
 from app.auth import Admin
 from app.config import get_config
 from app.db import DB
@@ -18,10 +18,14 @@ from app.schemas import (
     FichaAdmin,
     ImagenNueva,
     PaginaAdmin,
+    ResultadoImportacion,
     VersionSalida,
 )
 
 router = APIRouter(prefix="/fichas", tags=["fichas"])
+
+# Vercel no recibe peticiones de más de 4,5 MB
+MAX_EXCEL = 4 * 1024 * 1024
 
 CARGA = (
     selectinload(Especie.versiones)
@@ -132,6 +136,27 @@ def etiquetas(
         )
         for c, comun, cientifico in db.execute(consulta)
     ]
+
+
+@router.get("/plantilla")
+def plantilla(_: Admin) -> Response:
+    return Response(
+        importacion.plantilla(),
+        media_type=documentos.FORMATOS["excel"][2],
+        headers={"Content-Disposition": 'attachment; filename="plantilla-fichas.xlsx"'},
+    )
+
+
+@router.post("/importacion")
+def importar(
+    archivo: UploadFile, db: DB, admin: Admin, guardar: bool = False
+) -> ResultadoImportacion:
+    contenido = archivo.file.read(MAX_EXCEL + 1)
+    if len(contenido) > MAX_EXCEL:
+        raise HTTPException(413, "El archivo pesa más de 4 MB")
+    if guardar:
+        importacion.bloquear(db)
+    return importacion.importar(db, admin, contenido, guardar=guardar)
 
 
 @router.get("/darwin-core")

@@ -53,6 +53,12 @@ export type EtiquetaQR = {
   svg: string;
 };
 
+export type ResultadoImportacion = {
+  listas: number;
+  ejemplos: string[];
+  problemas: { fila: number; nombre: string; motivo: string }[];
+};
+
 export type Pagina<T> = { total: number; fichas: T[] };
 
 export type Cuenta = {

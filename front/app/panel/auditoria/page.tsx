@@ -10,6 +10,7 @@ import type { Registro } from "@/lib/tipos";
 const POR_PAGINA = 30;
 const ACCIONES: Record<string, string> = {
   crear: "Creó",
+  importar: "Importó desde Excel",
   editar: "Editó",
   crear_version: "Creó una versión",
   cambiar_estado: "Cambió el estado",
