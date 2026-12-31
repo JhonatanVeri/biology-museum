@@ -54,7 +54,12 @@ export default function Ficha() {
   if (error) return <Falla error={error} />;
   if (!ficha) return <Cargando />;
 
-  const version = ficha.versiones.find((v) => v.numero === elegida) ?? ficha.versiones[0];
+  // Se abre lo que hay por trabajar: el borrador o, si no hay, la versión vigente
+  const version =
+    ficha.versiones.find((v) => v.numero === elegida) ??
+    ficha.versiones.find((v) => v.estado === "borrador") ??
+    ficha.versiones.find((v) => v.estado !== "antigua") ??
+    ficha.versiones[0];
   const ruta = `/${version.numero}`;
   const ocupado = accion.isPending || eliminar.isPending;
   const publicada = ficha.versiones.some((v) => v.estado === "publicada");
