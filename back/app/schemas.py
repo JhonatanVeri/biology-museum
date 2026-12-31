@@ -75,6 +75,11 @@ class ContenidoFicha(BaseModel):
     fecha_colecta: Fecha = ""
     lugar_colecta: Largo = ""
     colector: Corto = ""
+    # Explicación para quien no es biólogo, y las versiones en inglés
+    resumen_sencillo: Largo = ""
+    nombre_comun_en: Corto = ""
+    resumen_sencillo_en: Largo = ""
+    area_distribucion_en: Largo = ""
 
 
 class ImagenSalida(BaseModel):
@@ -253,6 +258,7 @@ class RecorridoAdmin(BaseModel):
 
 
 class ParadaPublica(Pregunta):
+    nombre_comun_en: str
     sala: str
     vitrina: str
     codigo: str

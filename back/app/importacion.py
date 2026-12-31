@@ -42,6 +42,10 @@ COLUMNAS = {
     "Fecha de colecta": "fecha_colecta",
     "Lugar de colecta": "lugar_colecta",
     "Colector": "colector",
+    "En palabras sencillas": "resumen_sencillo",
+    "Nombre común en inglés": "nombre_comun_en",
+    "En palabras sencillas (inglés)": "resumen_sencillo_en",
+    "Área de distribución en inglés": "area_distribucion_en",
 }
 ROTULOS = {campo: rotulo.removesuffix(" *") for rotulo, campo in COLUMNAS.items()}
 

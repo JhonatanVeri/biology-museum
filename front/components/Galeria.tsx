@@ -5,11 +5,13 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import type { Imagen } from "@/lib/tipos";
 import { Foto } from "./Foto";
+import { useIdioma } from "./Idioma";
 
 export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: string }) {
   const [actual, setActual] = useState(0);
   const visor = useRef<HTMLDialogElement>(null);
   const foto = imagenes[actual];
+  const { t } = useIdioma();
 
   if (!foto) {
     return (
@@ -22,7 +24,7 @@ export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: stri
     <div>
       <button
         onClick={() => visor.current?.showModal()}
-        aria-label={`Ampliar fotografía de ${nombre}`}
+        aria-label={`${t.ampliar} ${nombre}`}
         className="tarjeta relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden"
       >
         <Foto
@@ -39,7 +41,7 @@ export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: stri
             <button
               key={i.orden}
               onClick={() => setActual(n)}
-              aria-label={`Ver fotografía ${n + 1}`}
+              aria-label={`${t.verFoto} ${n + 1}`}
               aria-pressed={n === actual}
               className="relative h-20 w-24 overflow-hidden rounded-lg border-2 border-transparent aria-pressed:border-rojo"
             >
@@ -56,7 +58,7 @@ export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: stri
       >
         <Image src={foto.url} alt={nombre} fill sizes="100vw" className="object-contain p-4" />
         <button
-          aria-label="Cerrar"
+          aria-label={t.cerrar}
           className="absolute right-4 top-4 grid size-12 place-items-center rounded-full bg-white text-tinta"
         >
           <X aria-hidden />

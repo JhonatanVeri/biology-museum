@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { descargar } from "@/lib/descargas";
+import { useIdioma } from "./Idioma";
 
 const NOMBRES = { pdf: "PDF", imagen: "Imagen", word: "Word", excel: "Excel" };
 export type Formato = keyof typeof NOMBRES;
@@ -12,6 +13,8 @@ type Props = { ruta: string; formatos: Formato[]; token?: () => Promise<string |
 export function Descargas({ ruta, formatos, token }: Props) {
   const [bajando, setBajando] = useState<Formato>();
   const [error, setError] = useState("");
+  const { t } = useIdioma();
+  const nombre = (f: Formato) => (f === "imagen" ? t.imagen : NOMBRES[f]);
 
   async function bajar(formato: Formato) {
     setBajando(formato);
@@ -32,11 +35,11 @@ export function Descargas({ ruta, formatos, token }: Props) {
           <button
             key={f}
             className="boton boton-claro"
-            aria-label={`Descargar en ${NOMBRES[f]}`}
+            aria-label={`${t.descargar} ${nombre(f)}`}
             disabled={bajando !== undefined}
             onClick={() => bajar(f)}
           >
-            <Download size={16} aria-hidden /> {bajando === f ? "Creando…" : NOMBRES[f]}
+            <Download size={16} aria-hidden /> {bajando === f ? t.creando : nombre(f)}
           </button>
         ))}
       </div>

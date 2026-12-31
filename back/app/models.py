@@ -139,6 +139,11 @@ class EspecieVersion(Base):
     lugar_colecta: Mapped[str] = mapped_column(Text, default="", server_default="")
     colector: Mapped[str] = mapped_column(String(160), default="", server_default="")
 
+    resumen_sencillo: Mapped[str] = mapped_column(Text, default="", server_default="")
+    nombre_comun_en: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    resumen_sencillo_en: Mapped[str] = mapped_column(Text, default="", server_default="")
+    area_distribucion_en: Mapped[str] = mapped_column(Text, default="", server_default="")
+
     creada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creada_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
     modificada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
