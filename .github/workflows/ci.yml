@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  back:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: back } }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: museo
+          POSTGRES_PASSWORD: museo-local
+          POSTGRES_DB: museo_pruebas
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U museo" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "back/requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  front:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: front } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: front/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run tipos
+      - run: npm run build
+
+  migraciones:
+    # Se activa al crear la variable DESPLIEGUE=si y el secreto DATABASE_URL_DIRECTA
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DESPLIEGUE == 'si'
+    needs: [back, front]
+    runs-on: ubuntu-latest
+    concurrency: migraciones
+    defaults: { run: { working-directory: back } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECTA }}
