@@ -48,6 +48,7 @@ Las demás cuentas las aprueba el super admin desde **Usuarios**.
 | --- | --- | --- | --- |
 | Ver fichas publicadas | Sí | Sí | Sí |
 | Crear, editar, publicar y eliminar fichas | | Sí | |
+| Galería del inicio de sesión | | | Sí |
 | Descargar en PDF e imagen | Publicadas | Todas | Publicadas |
 | Descargar en Word y Excel | | Sí | |
 | Estadísticas de visitas | | Sí | |
