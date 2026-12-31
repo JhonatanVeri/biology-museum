@@ -3,11 +3,11 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app import cloudinary, qr, servicios
+from app import cloudinary, documentos, qr, servicios
 from app.auth import Admin
 from app.config import get_config
 from app.db import DB
@@ -53,6 +53,13 @@ def _guardar(db: DB, especie_id: uuid.UUID) -> FichaAdmin:
     db.commit()
     db.expire_all()
     return _salida(db.scalars(select(Especie).where(Especie.id == especie_id).options(CARGA)).one())
+
+
+def _leer(db: DB, especie_id: uuid.UUID) -> Especie:
+    especie = db.scalar(select(Especie).where(Especie.id == especie_id).options(CARGA))
+    if especie is None:
+        raise HTTPException(404, "No se encontró la ficha")
+    return especie
 
 
 @router.get("")
@@ -129,10 +136,15 @@ def etiquetas(
 
 @router.get("/{especie_id}")
 def detalle(especie_id: uuid.UUID, db: DB, _: Admin) -> FichaAdmin:
-    especie = db.scalar(select(Especie).where(Especie.id == especie_id).options(CARGA))
-    if especie is None:
-        raise HTTPException(404, "No se encontró la ficha")
-    return _salida(especie)
+    return _salida(_leer(db, especie_id))
+
+
+@router.get("/{especie_id}/versiones/{numero}/descargas/{formato}")
+def descargar(
+    especie_id: uuid.UUID, numero: int, formato: documentos.Formato, db: DB, _: Admin
+) -> Response:
+    version = servicios.buscar_version(_leer(db, especie_id), numero)
+    return documentos.descargar(version, formato)
 
 
 @router.delete("/{especie_id}", status_code=204)

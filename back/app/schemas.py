@@ -1,15 +1,27 @@
+import re
 import uuid
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
 from app.models import Estado, Origen, Rol
 
-Corto = Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)]
-Obligatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
-Medio = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
-Largo = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
+
+def _sin_controles(valor: object) -> object:
+    """Al pegar desde PDF o Word llegan caracteres invisibles que dañan la base y los archivos."""
+    if not isinstance(valor, str):
+        return valor
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", valor)
+
+
+Limpio = BeforeValidator(_sin_controles)
+Corto = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=160)]
+Obligatorio = Annotated[
+    str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)
+]
+Medio = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=80)]
+Largo = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=5000)]
 
 
 class Salida(BaseModel):
@@ -17,7 +29,9 @@ class Salida(BaseModel):
 
 
 class ContenidoFicha(BaseModel):
-    categoria: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    categoria: Annotated[
+        str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    ]
     especie_nombre: Obligatorio
     nombre_comun: Obligatorio
     nombre_cientifico: Obligatorio

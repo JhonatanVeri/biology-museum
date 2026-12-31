@@ -57,13 +57,17 @@ class Cliente:
         self.clerk_id = clerk_id
         self.http = TestClient(app)
 
-    def __call__(self, metodo: str, ruta: str, esperado: int = 200, **kw):
+    def pedir(self, metodo: str, ruta: str, esperado: int = 200, **kw):
         if self.clerk_id:
             app.dependency_overrides[clerk_id_actual] = lambda: self.clerk_id
         else:
             app.dependency_overrides.clear()
         r = self.http.request(metodo, f"/api/v1{ruta}", **kw)
         assert r.status_code == esperado, r.text
+        return r
+
+    def __call__(self, *args, **kw):
+        r = self.pedir(*args, **kw)
         return r.json() if r.content else None
 
 
