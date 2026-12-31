@@ -3,37 +3,19 @@
 import { useMutation } from "@tanstack/react-query";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { Foto } from "@/components/Foto";
+import { subirFoto } from "@/lib/subir";
 import type { FichaAdmin, Imagen, Version } from "@/lib/tipos";
 import { Falla } from "./piezas";
 import { useApi } from "./sesion";
 
-const MAXIMO_MB = 10;
-
-type Firma = { folder: string; timestamp: number; firma: string; api_key: string; cloud_name: string };
 type Props = { ruta: string; version: Version; alCambiar: (f: FichaAdmin) => void };
 
 export function Fotos({ ruta, version, alCambiar }: Props) {
   const llamar = useApi();
   const subir = useMutation({
     mutationFn: async ({ orden, archivo }: { orden: number; archivo: File }) => {
-      if (archivo.size > MAXIMO_MB * 1024 * 1024) {
-        throw new Error(`La foto pesa más de ${MAXIMO_MB} MB.`);
-      }
-      const firma = await llamar<Firma>("/fichas/imagenes/firma", "POST");
-      const datos = new FormData();
-      datos.set("file", archivo);
-      datos.set("folder", firma.folder);
-      datos.set("timestamp", String(firma.timestamp));
-      datos.set("signature", firma.firma);
-      datos.set("api_key", firma.api_key);
-      const respuesta = await fetch(
-        `https://api.cloudinary.com/v1_1/${firma.cloud_name}/image/upload`,
-        { method: "POST", body: datos },
-      );
-      if (!respuesta.ok) throw new Error("Cloudinary no aceptó la foto. Prueba con otra.");
-      const { public_id, secure_url } = await respuesta.json();
-      const cuerpo = { orden, public_id, url: secure_url };
-      return llamar<FichaAdmin>(`${ruta}/imagenes`, "PUT", cuerpo);
+      const foto = await subirFoto(archivo, () => llamar("/fichas/imagenes/firma", "POST"));
+      return llamar<FichaAdmin>(`${ruta}/imagenes`, "PUT", { orden, ...foto });
     },
     onSuccess: alCambiar,
   });
