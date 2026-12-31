@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { Cargando, Falla, Titulo } from "@/components/panel/piezas";
 import { useApi, useCuenta } from "@/components/panel/sesion";
 import { fecha } from "@/lib/fechas";
@@ -43,6 +44,9 @@ export default function Usuarios() {
                   {u.correo}, desde el {fecha(u.creado_en)}
                 </span>
               </span>
+              <Link href={`/panel/usuarios/${u.id}`} className="boton boton-claro">
+                Ver sesiones
+              </Link>
               {u.id === yo.id ? (
                 <span className="text-sm text-tenue">Tu cuenta</span>
               ) : (

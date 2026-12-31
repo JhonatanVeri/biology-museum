@@ -52,7 +52,7 @@ Las demás cuentas las aprueba el super admin desde **Usuarios**.
 | Descargar en Word y Excel | | Sí | |
 | Estadísticas de visitas | | Sí | |
 | Auditoría | | La propia | La de todos |
-| Usuarios y estado del sistema | | | Sí |
+| Usuarios, sesiones y estado del sistema | | | Sí |
 
 La API revisa los permisos en cada petición; ocultar un botón en el front no cuenta como seguridad.
 
@@ -111,5 +111,4 @@ Los colores están en `front/app/globals.css`. Falta confirmar:
 
 ## Qué falta
 
-- [ ] Historial de sesiones para el super admin
 - [ ] Confirmar con el museo los campos exactos de la ficha

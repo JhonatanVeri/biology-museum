@@ -56,6 +56,15 @@ export type Cuenta = {
   creado_en: string;
 };
 
+export type SesionUsuario = {
+  id: string;
+  activa: boolean;
+  inicio: string;
+  ultima_actividad: string;
+  dispositivo: string;
+  lugar: string;
+};
+
 export type Registro = {
   id: number;
   fecha: string;
