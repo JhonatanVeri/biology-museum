@@ -10,6 +10,9 @@ class Config(BaseSettings):
     entorno: str = "desarrollo"
     origenes_permitidos: str = "http://localhost:3000"
 
+    # Dirección del catálogo que se imprime en los QR
+    sitio_url: str = "http://localhost:3000"
+
     clerk_issuer: str = ""
     clerk_secret_key: str = ""
 

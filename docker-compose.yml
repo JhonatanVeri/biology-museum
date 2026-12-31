@@ -21,6 +21,7 @@ services:
     environment:
       DATABASE_URL: postgresql://museo:museo-local@db:5432/museo
       ORIGENES_PERMITIDOS: http://localhost:3000
+      SITIO_URL: http://localhost:3000
       CLERK_ISSUER: ${CLERK_ISSUER:-}
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}

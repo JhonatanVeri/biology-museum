@@ -7,12 +7,19 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app import cloudinary, servicios
+from app import cloudinary, qr, servicios
 from app.auth import Admin
 from app.config import get_config
 from app.db import DB
 from app.models import Especie, EspecieVersion, Estado, VersionImagen
-from app.schemas import ContenidoFicha, FichaAdmin, ImagenNueva, PaginaAdmin, VersionSalida
+from app.schemas import (
+    ContenidoFicha,
+    EtiquetaQR,
+    FichaAdmin,
+    ImagenNueva,
+    PaginaAdmin,
+    VersionSalida,
+)
 
 router = APIRouter(prefix="/fichas", tags=["fichas"])
 
@@ -93,6 +100,31 @@ def firmar_subida(_: Admin) -> dict[str, object]:
     if not get_config().cloudinary_listo:
         raise HTTPException(503, "Falta configurar Cloudinary en el servidor")
     return cloudinary.permiso_de_subida()
+
+
+@router.get("/etiquetas")
+def etiquetas(
+    db: DB, _: Admin, codigo: Annotated[str, Query(max_length=12)] = ""
+) -> list[EtiquetaQR]:
+    """QR de las fichas publicadas: un código impreso debe llevar a una página que exista."""
+    consulta = (
+        select(Especie.codigo, EspecieVersion.nombre_comun, EspecieVersion.nombre_cientifico)
+        .join(Especie.versiones)
+        .where(EspecieVersion.estado == Estado.PUBLICADA, Especie.eliminada_en.is_(None))
+        .order_by(EspecieVersion.nombre_comun, Especie.codigo)
+    )
+    if codigo:
+        consulta = consulta.where(Especie.codigo == codigo)
+    return [
+        EtiquetaQR(
+            codigo=c,
+            nombre_comun=comun,
+            nombre_cientifico=cientifico,
+            direccion=qr.direccion(c),
+            svg=qr.svg(c),
+        )
+        for c, comun, cientifico in db.execute(consulta)
+    ]
 
 
 @router.get("/{especie_id}")
