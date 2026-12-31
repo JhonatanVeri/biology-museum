@@ -7,6 +7,7 @@ import { useState } from "react";
 import { FormularioFicha } from "@/components/panel/FormularioFicha";
 import { Fotos } from "@/components/panel/Fotos";
 import { Cargando, Etiqueta, Falla, Titulo } from "@/components/panel/piezas";
+import { DescargarQR } from "@/components/panel/DescargarQR";
 import { useApi } from "@/components/panel/sesion";
 import { fechaHora } from "@/lib/fechas";
 import type { Contenido, FichaAdmin } from "@/lib/tipos";
@@ -163,6 +164,7 @@ export default function Ficha() {
               ))}
             </ul>
           </section>
+          {publicada && <DescargarQR codigo={ficha.codigo} />}
           <p className="px-1 text-xs text-tenue">Código de la ficha: {ficha.codigo}</p>
         </aside>
       </div>

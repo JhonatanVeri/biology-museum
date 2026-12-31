@@ -61,8 +61,8 @@ La API revisa los permisos en cada petición; ocultar un botón en el front no c
 - Al publicar una versión, la anterior queda como antigua. Volver atrás es publicar la antigua.
 - Las versiones comparten fotos. Cambiar o quitar una foto afecta solo a esa versión.
 - Las fichas eliminadas pasan 30 días en la papelera. Una tarea diaria las borra después, con sus fotos.
-- El código de la ficha no cambia nunca: es el que irá impreso. La dirección para el QR es
-  `/fichas/CODIGO?o=qr`; el `?o=qr` separa esas visitas de las de la web.
+- El código de la ficha no cambia nunca: es el que va en el QR impreso, que abre
+  `/fichas/CODIGO?o=qr`. El `?o=qr` separa esas visitas de las de la web.
 
 ## Trabajar en el código
 
@@ -88,7 +88,8 @@ npm run lint && npm run tipos && npm run build
 
 1. **Neon:** crea la base y guarda dos direcciones: la *pooled* y la directa.
 2. **Vercel, back:** proyecto nuevo con carpeta raíz `back`. Variables de `back/.env.example`, con
-   `ENTORNO=produccion`, la dirección *pooled* y la URL del front en `ORIGENES_PERMITIDOS`.
+   `ENTORNO=produccion`, la dirección *pooled* y la URL del front en `ORIGENES_PERMITIDOS` y
+   `SITIO_URL`. Define el dominio definitivo antes de imprimir: los QR lo llevan dentro.
 3. **Vercel, front:** otro proyecto con carpeta raíz `front`. Variables de `front/.env.example`, con la
    URL del back en `NEXT_PUBLIC_API_URL`.
 4. **Migraciones:** en GitHub crea el secreto `DATABASE_URL_DIRECTA` y la variable `DESPLIEGUE=si`.
@@ -107,7 +108,6 @@ Los colores están en `front/app/globals.css`. Falta confirmar:
 
 ## Qué falta
 
-- [ ] Generar el QR de cada ficha para imprimirlo
 - [ ] Descargas: PDF e imagen para visitantes; PDF, Excel, Word e imagen para admins
 - [ ] Historial de sesiones para el super admin
 - [ ] Confirmar con el museo los campos exactos de la ficha

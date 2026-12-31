@@ -59,6 +59,14 @@ class FichaAdmin(BaseModel):
     versiones: list[VersionSalida]
 
 
+class EtiquetaQR(BaseModel):
+    codigo: str
+    nombre_comun: str
+    nombre_cientifico: str
+    direccion: str
+    svg: str
+
+
 class PaginaAdmin(BaseModel):
     total: int
     fichas: list[FichaAdmin]
