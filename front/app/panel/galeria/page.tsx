@@ -6,31 +6,31 @@ import { Foto } from "@/components/Foto";
 import { Cargando, Falla, Mensaje, Titulo } from "@/components/panel/piezas";
 import { useApi } from "@/components/panel/sesion";
 import { subirFoto } from "@/lib/subir";
-import type { FotoIngreso } from "@/lib/tipos";
+import type { FotoGaleria } from "@/lib/tipos";
 
 const MAXIMO = 12;
 
 export default function Galeria() {
   const llamar = useApi();
   const cache = useQueryClient();
-  const actualizar = (fotos: FotoIngreso[]) => cache.setQueryData(["galeria"], fotos);
+  const actualizar = (fotos: FotoGaleria[]) => cache.setQueryData(["galeria"], fotos);
   const { data, error } = useQuery({
     queryKey: ["galeria"],
-    queryFn: () => llamar<FotoIngreso[]>("/galeria"),
+    queryFn: () => llamar<FotoGaleria[]>("/galeria"),
   });
   const agregar = useMutation({
     mutationFn: async (archivo: File) => {
       const foto = await subirFoto(archivo, () => llamar("/galeria/firma", "POST"));
-      return llamar<FotoIngreso[]>("/galeria", "POST", foto);
+      return llamar<FotoGaleria[]>("/galeria", "POST", foto);
     },
     onSuccess: actualizar,
   });
   const ordenar = useMutation({
-    mutationFn: (ids: string[]) => llamar<FotoIngreso[]>("/galeria/orden", "PUT", { ids }),
+    mutationFn: (ids: string[]) => llamar<FotoGaleria[]>("/galeria/orden", "PUT", { ids }),
     onSuccess: actualizar,
   });
   const quitar = useMutation({
-    mutationFn: (id: string) => llamar<FotoIngreso[]>(`/galeria/${id}`, "DELETE"),
+    mutationFn: (id: string) => llamar<FotoGaleria[]>(`/galeria/${id}`, "DELETE"),
     onSuccess: actualizar,
   });
   const ocupado = agregar.isPending || ordenar.isPending || quitar.isPending;
@@ -64,17 +64,17 @@ export default function Galeria() {
           </label>
         }
       >
-        Galería del ingreso
+        Galería de la portada
       </Titulo>
       <p className="-mt-4 mb-5 max-w-2xl text-sm text-tenue">
-        Estas fotos acompañan la página de inicio de sesión. Se ven cuatro a la vez y, si hay más, van
-        rotando. Si hay menos, se completa con fotos del catálogo. Máximo {MAXIMO}.
+        Estas fotos aparecen en la portada del catálogo. Se ven cuatro a la vez y, si hay más, van
+        rotando. Máximo {MAXIMO}.
       </p>
       <Falla error={error ?? agregar.error ?? ordenar.error ?? quitar.error} />
       {!data ? (
         !error && <Cargando />
       ) : data.length === 0 ? (
-        <Mensaje>Aún no hay fotos propias. Se muestran las del catálogo.</Mensaje>
+        <Mensaje>Aún no hay fotos. La portada se ve sin galería.</Mensaje>
       ) : (
         <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {data.map((f, n) => (

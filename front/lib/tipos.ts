@@ -13,7 +13,7 @@ export type Contenido = {
   autor: string;
 };
 
-export type FotoIngreso = { id: string; url: string };
+export type FotoGaleria = { id: string; url: string };
 
 export type Imagen = { orden: number; url: string };
 

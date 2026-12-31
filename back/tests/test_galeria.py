@@ -19,15 +19,6 @@ def nombres(urls):
     return [u.rsplit("/", 1)[1].removesuffix(".jpg") for u in urls]
 
 
-def test_completa_con_fotos_del_catalogo(cuentas, visitante, publicada):
-    assert nombres(visitante("GET", "/publico/galeria")) == ["uno"]
-    cuentas["sara"]("POST", "/galeria", 201, json=datos("a"))
-    assert nombres(visitante("GET", "/publico/galeria")) == ["a", "uno"]
-    for n in "bcd":
-        cuentas["sara"]("POST", "/galeria", 201, json=datos(n))
-    assert nombres(visitante("GET", "/publico/galeria")) == ["a", "b", "c", "d"]
-
-
 def test_ordenar_y_quitar(cuentas, visitante, borradas):
     sara = cuentas["sara"]
     for n in "abc":
