@@ -17,6 +17,12 @@ export type Contenido = {
   orden: string;
   familia: string;
   genero: string;
+  sala: string;
+  vitrina: string;
+  numero_catalogo: string;
+  fecha_colecta: string;
+  lugar_colecta: string;
+  colector: string;
 };
 
 export type FotoGaleria = { id: string; url: string };
@@ -39,6 +45,8 @@ export type RecorridoResumen = {
 };
 
 export type ParadaPublica = {
+  sala: string;
+  vitrina: string;
   codigo: string;
   nombre_comun: string;
   nombre_cientifico: string;

@@ -69,6 +69,8 @@ def _publico(recorrido: Recorrido) -> RecorridoPublico:
                 nombre_comun=v.nombre_comun,
                 nombre_cientifico=v.nombre_cientifico,
                 imagen=_imagen(v),
+                sala=v.sala,
+                vitrina=v.vitrina,
             )
             for p in recorrido.paradas
             if (v := _publicada(p))

@@ -4,6 +4,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { ubicacion } from "@/lib/museo";
 import type { ParadaPublica, RecorridoPublico } from "@/lib/tipos";
 import { Foto } from "./Foto";
 
@@ -159,6 +160,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
           <p className="italic text-tenue">{p.nombre_cientifico}</p>
           <p className="mt-4">
             Busca este ejemplar en el museo.{" "}
+            {(p.sala || p.vitrina) && <b>{ubicacion(p.sala, p.vitrina)}. </b>}
             <Link
               href={`/fichas/${p.codigo}`}
               target="_blank"

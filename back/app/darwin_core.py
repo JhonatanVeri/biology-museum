@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, contains_eager
 
 from app.config import get_config
 from app.models import Especie, EspecieVersion, Estado
+from app.servicios import lugar_publico
 
 TERMINOS = {
     "scientificName": "nombre_cientifico",
@@ -19,6 +20,8 @@ TERMINOS = {
     "genus": "genero",
     "vernacularName": "nombre_comun",
 }
+# Del ejemplar del museo; quedan vacíos en las fichas que no los tienen
+EJEMPLAR = ("catalogNumber", "eventDate", "locality", "recordedBy", "basisOfRecord")
 
 
 def csv_de_taxones(db: Session) -> str:
@@ -33,10 +36,12 @@ def csv_de_taxones(db: Session) -> str:
     # Con BOM, para que Excel también lea bien las tildes
     salida.write("\ufeff")
     tabla = csv.writer(salida)
-    tabla.writerow(["taxonID", *TERMINOS, "modified", "references"])
+    tabla.writerow(["taxonID", *TERMINOS, "modified", "references", *EJEMPLAR])
     for v in versiones:
         codigo = v.especie.codigo
         enlace = f"{get_config().sitio_url.rstrip('/')}/fichas/{codigo}"
         campos = [getattr(v, campo) for campo in TERMINOS.values()]
-        tabla.writerow([codigo, *campos, v.modificada_en.date().isoformat(), enlace])
+        ejemplar = [v.numero_catalogo, v.fecha_colecta, lugar_publico(v), v.colector]
+        ejemplar.append("PreservedSpecimen" if v.numero_catalogo else "")
+        tabla.writerow([codigo, *campos, v.modificada_en.date().isoformat(), enlace, *ejemplar])
     return salida.getvalue()

@@ -2,7 +2,14 @@
 
 import type { Contenido } from "@/lib/tipos";
 
-type Campo = { nombre: keyof Contenido; rotulo: string; obligatorio?: true; largo?: true; max: number };
+type Campo = {
+  nombre: keyof Contenido;
+  rotulo: string;
+  obligatorio?: true;
+  largo?: true;
+  max: number;
+  ejemplo?: string;
+};
 
 const CAMPOS: Campo[] = [
   { nombre: "nombre_comun", rotulo: "Nombre común", obligatorio: true, max: 160 },
@@ -24,6 +31,15 @@ const CLASIFICACION: Campo[] = [
   { nombre: "genero", rotulo: "Género", max: 80 },
 ];
 
+const EJEMPLAR: Campo[] = [
+  { nombre: "sala", rotulo: "Sala", max: 80 },
+  { nombre: "vitrina", rotulo: "Vitrina", max: 80 },
+  { nombre: "numero_catalogo", rotulo: "Número de catálogo", max: 80 },
+  { nombre: "fecha_colecta", rotulo: "Fecha de colecta", max: 10, ejemplo: "AAAA-MM-DD o solo el año" },
+  { nombre: "colector", rotulo: "Colector", max: 160 },
+  { nombre: "lugar_colecta", rotulo: "Lugar de colecta", largo: true, max: 5000 },
+];
+
 type Props = {
   inicial?: Contenido;
   guardar: (datos: Contenido) => void;
@@ -33,11 +49,12 @@ type Props = {
 };
 
 export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado }: Props) {
-  const dibujar = ({ nombre, rotulo, obligatorio, largo, max }: Campo) => {
+  const dibujar = ({ nombre, rotulo, obligatorio, largo, max, ejemplo }: Campo) => {
     const comunes = {
       name: nombre,
       defaultValue: inicial?.[nombre],
       maxLength: max,
+      placeholder: ejemplo,
       required: obligatorio,
       className: "campo mt-1 font-normal disabled:bg-fondo",
     };
@@ -67,6 +84,16 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
           Clasificación taxonómica
         </h3>
         <div className="grid gap-4 sm:grid-cols-3">{CLASIFICACION.map(dibujar)}</div>
+      </fieldset>
+      <fieldset disabled={bloqueado} className="mt-6 border-t border-borde pt-4">
+        <legend className="sr-only">Ejemplar del museo</legend>
+        <h3 aria-hidden className="mb-2 font-bold">
+          Ejemplar del museo
+        </h3>
+        <p className="mb-4 text-sm text-tenue">
+          El lugar de colecta no se publica si la especie está amenazada.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">{EJEMPLAR.map(dibujar)}</div>
       </fieldset>
       {!bloqueado && (
         <button className="boton boton-rojo mt-5" disabled={guardando}>

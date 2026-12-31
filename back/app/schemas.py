@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Annotated, Self
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     BeforeValidator,
     ConfigDict,
@@ -31,6 +32,21 @@ Medio = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_leng
 Largo = Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=5000)]
 
 
+def _fecha_parcial(valor: str) -> str:
+    """Año, año y mes, o fecha completa: en las etiquetas antiguas no siempre está todo."""
+    valor = valor.strip()
+    if m := re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", valor):
+        valor = f"{m[3]}-{int(m[2]):02}-{int(m[1]):02}"
+    if valor:
+        if not re.fullmatch(r"\d{4}(-\d{2}){0,2}", valor):
+            raise ValueError("Usa AAAA, AAAA-MM o AAAA-MM-DD")
+        date.fromisoformat(valor + "-01-01"[len(valor) - 4 :])
+    return valor
+
+
+Fecha = Annotated[str, AfterValidator(_fecha_parcial)]
+
+
 class Salida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,6 +68,13 @@ class ContenidoFicha(BaseModel):
     orden: Medio = ""
     familia: Medio = ""
     genero: Medio = ""
+    # Dónde está el ejemplar en el museo y de dónde salió
+    sala: Medio = ""
+    vitrina: Medio = ""
+    numero_catalogo: Medio = ""
+    fecha_colecta: Fecha = ""
+    lugar_colecta: Largo = ""
+    colector: Corto = ""
 
 
 class ImagenSalida(BaseModel):
@@ -230,6 +253,8 @@ class RecorridoAdmin(BaseModel):
 
 
 class ParadaPublica(Pregunta):
+    sala: str
+    vitrina: str
     codigo: str
     nombre_comun: str
     nombre_cientifico: str

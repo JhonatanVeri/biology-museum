@@ -131,6 +131,14 @@ class EspecieVersion(Base):
     familia: Mapped[str] = mapped_column(String(80), default="", server_default="")
     genero: Mapped[str] = mapped_column(String(80), default="", server_default="")
 
+    # Ubicación en el museo y datos de colecta del ejemplar
+    sala: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    vitrina: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    numero_catalogo: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    fecha_colecta: Mapped[str] = mapped_column(String(10), default="", server_default="")
+    lugar_colecta: Mapped[str] = mapped_column(Text, default="", server_default="")
+    colector: Mapped[str] = mapped_column(String(160), default="", server_default="")
+
     creada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creada_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
     modificada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
