@@ -1,0 +1,55 @@
+# Entorno local. En producción: front y back en Vercel, base de datos en Neon.
+name: museo-biologia
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: museo
+      POSTGRES_PASSWORD: museo-local
+      POSTGRES_DB: museo
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["datos:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U museo"]
+      interval: 3s
+      retries: 30
+
+  back:
+    build: ./back
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app"
+    environment:
+      DATABASE_URL: postgresql://museo:museo-local@db:5432/museo
+      ORIGENES_PERMITIDOS: http://localhost:3000
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      WATCHFILES_FORCE_POLLING: "true" # para que la recarga funcione en Windows
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./back:/app"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/salud')"]
+      interval: 5s
+      retries: 30
+
+  front:
+    build: ./front
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      API_URL_INTERNA: http://back:8000
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      NEXT_PUBLIC_CLERK_SIGN_IN_URL: /ingresar
+      WATCHPACK_POLLING: "true"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["./front:/app", "/app/node_modules", "/app/.next"]
+    depends_on:
+      back: { condition: service_healthy }
+
+volumes:
+  datos:
