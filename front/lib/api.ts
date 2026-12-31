@@ -11,12 +11,18 @@ export class ErrorApi extends Error {
   }
 }
 
-type Opciones = { metodo?: string; cuerpo?: unknown; token?: string | null };
+type Opciones = {
+  metodo?: string;
+  cuerpo?: unknown;
+  token?: string | null;
+  /** Segundos que el servidor puede reutilizar la respuesta. Solo para datos públicos. */
+  revalidar?: number;
+};
 
 /** Hace la petición y convierte cualquier falla en un mensaje para mostrar. */
 export async function pedir(
   ruta: string,
-  { metodo, cuerpo, token }: Opciones = {},
+  { metodo, cuerpo, token, revalidar }: Opciones = {},
 ): Promise<Response> {
   const encabezados: Record<string, string> = {};
   const archivo = cuerpo instanceof FormData;
@@ -28,7 +34,7 @@ export async function pedir(
       method: metodo ?? "GET",
       headers: encabezados,
       body: cuerpo === undefined || archivo ? cuerpo : JSON.stringify(cuerpo),
-      cache: "no-store",
+      ...(revalidar && !token ? { next: { revalidate: revalidar } } : { cache: "no-store" }),
     });
   } catch {
     throw new ErrorApi(0, "No se pudo conectar con el servidor. Intenta de nuevo.");

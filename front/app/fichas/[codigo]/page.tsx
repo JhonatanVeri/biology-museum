@@ -9,13 +9,16 @@ import { Galeria } from "@/components/Galeria";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { RegistrarVisita } from "@/components/RegistrarVisita";
 import { api, ErrorApi } from "@/lib/api";
+import { alCompartir } from "@/lib/compartir";
 import { fecha } from "@/lib/fechas";
 import { clasificacion } from "@/lib/taxonomia";
 import type { FichaPublica } from "@/lib/tipos";
 
 const buscarFicha = cache(async (codigo: string) => {
   try {
-    return await api<FichaPublica>(`/publico/fichas/${encodeURIComponent(codigo)}`);
+    return await api<FichaPublica>(`/publico/fichas/${encodeURIComponent(codigo)}`, {
+      revalidar: 60,
+    });
   } catch (e) {
     if (e instanceof ErrorApi && e.estado === 404) notFound();
     throw e;
@@ -26,7 +29,7 @@ type Props = PageProps<"/fichas/[codigo]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await buscarFicha((await params).codigo);
-  return { title: f.nombre_comun, description: `${f.nombre_cientifico}. ${f.categoria}.` };
+  return alCompartir(f.nombre_comun, `${f.nombre_cientifico}. ${f.categoria}.`, f.imagenes[0]?.url);
 }
 
 export default async function Ficha({ params, searchParams }: Props) {

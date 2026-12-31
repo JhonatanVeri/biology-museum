@@ -4,7 +4,7 @@ import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, UploadFile
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from app import cloudinary, darwin_core, documentos, importacion, qr, servicios
@@ -78,15 +78,8 @@ def listar(
 ) -> PaginaAdmin:
     filtros = [Especie.eliminada_en.is_not(None) if papelera else Especie.eliminada_en.is_(None)]
     if buscar.strip():
-        patron = f"%{servicios.escapar_like(buscar.strip())}%"
-        filtros.append(
-            Especie.versiones.any(
-                or_(
-                    EspecieVersion.nombre_comun.ilike(patron, escape="\\"),
-                    EspecieVersion.nombre_cientifico.ilike(patron, escape="\\"),
-                )
-            )
-        )
+        columnas = (EspecieVersion.nombre_comun, EspecieVersion.nombre_cientifico)
+        filtros.append(Especie.versiones.any(servicios.coincide(buscar, *columnas)))
     if estado:
         filtros.append(Especie.versiones.any(EspecieVersion.estado == estado))
     total = db.scalar(select(func.count()).select_from(Especie).where(*filtros))

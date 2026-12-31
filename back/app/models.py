@@ -256,7 +256,7 @@ class EventoRecorrido(Base):
 
 
 class Visita(Base):
-    """Cada apertura de una ficha. No guarda datos de quien la visita."""
+    """Cada apertura de una ficha. No guarda datos de quien la visita, solo un resumen diario."""
 
     __tablename__ = "visitas"
     __table_args__ = (Index("visitas_por_especie_y_fecha", "especie_id", "fecha"),)
@@ -264,4 +264,5 @@ class Visita(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     especie_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("especies.id", ondelete="CASCADE"))
     origen: Mapped[Origen] = mapped_column(_enum(Origen))
+    visitante: Mapped[str] = mapped_column(String(64), default="", server_default="", index=True)
     fecha: Mapped[datetime] = mapped_column(FECHA, default=ahora, index=True)
