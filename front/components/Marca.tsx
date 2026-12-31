@@ -7,8 +7,12 @@ export function Marca({ destino = "/" }: { destino?: string }) {
     <Link href={destino} className="flex items-center gap-3">
       <Image src="/escudo.png" alt="Universidad de Pamplona" width={37} height={48} priority />
       <span className="leading-tight">
-        <span className="block text-base font-bold text-azul">Museo de Biología</span>
-        <span className="block text-xs text-tenue">
+        <span className="block text-sm font-bold text-azul">
+          Museo de Ciencias Naturales
+          <br />
+          José Celestino Mutis
+        </span>
+        <span className="mt-0.5 block text-xs text-tenue">
           Universidad de <b>Pamplona</b>
         </span>
       </span>

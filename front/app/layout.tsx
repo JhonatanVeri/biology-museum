@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { MUSEO, UNIVERSIDAD } from "@/lib/museo";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Museo de Biología · Universidad de Pamplona",
-    template: "%s · Museo de Biología",
+    default: `${MUSEO} · ${UNIVERSIDAD}`,
+    template: "%s · Museo José Celestino Mutis",
   },
-  description: "Fichas taxonómicas del Museo de Biología de la Universidad de Pamplona.",
+  description: `Fichas taxonómicas del ${MUSEO} de la ${UNIVERSIDAD}.`,
   icons: "/escudo.png",
 };
 

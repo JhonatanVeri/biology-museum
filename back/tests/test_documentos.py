@@ -27,7 +27,7 @@ def test_pdf_e_imagen_del_visitante(visitante, publicada):
     r = visitante.pedir("GET", f"{ruta}/pdf")
     assert r.headers["content-disposition"] == 'attachment; filename="condor-de-los-andes-v1.pdf"'
     (pagina,) = texto_pdf(r.content)
-    for esperado in ("Cóndor de los Andes", "Vultur gryphus", "Museo de Biología", "versión 1"):
+    for esperado in ("Cóndor de los Andes", "Vultur gryphus", "José Celestino Mutis", "versión 1"):
         assert esperado in pagina
     imagen = Image.open(io.BytesIO(visitante.pedir("GET", f"{ruta}/imagen").content))
     assert imagen.format == "JPEG"
@@ -61,7 +61,7 @@ def test_texto_largo_sigue_en_otra_pagina(ana, publicada):
     paginas = texto_pdf(ana.pedir("GET", f"{ruta}/descargas/pdf").content)
     assert len(paginas) > 1
     assert "final" in "".join(paginas)
-    assert all("Museo de Biología" in p for p in paginas)
+    assert all("José Celestino Mutis" in p for p in paginas)
     for formato in ("imagen", "word", "excel"):
         ana.pedir("GET", f"{ruta}/descargas/{formato}")
 
