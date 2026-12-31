@@ -1,76 +1,25 @@
 .pagina {
-  position: relative;
   display: grid;
   min-height: 100dvh;
-  grid-template-columns: 1fr;
   place-items: center;
   padding: 1.5rem 1rem;
-  background: #f6e7cd url("/ingreso-fondo.webp") left center / cover;
+  background: #f3e9d6 url("/ingreso-fondo.webp") left center / cover;
 }
 
 .tarjeta {
   display: grid;
   justify-items: center;
   gap: 1.25rem;
-  width: min(100%, 30rem);
+  width: min(100%, 27.5rem);
   padding: 1.75rem 1rem;
   border-radius: 2rem;
 }
 
-.tira {
-  display: none;
-}
-
 @media (min-width: 1000px) {
+  /* Sobre la neblina, que es la parte despejada del paisaje */
   .pagina {
-    /* El espacio de la derecha es el de la tira de fotos */
-    padding-right: calc(clamp(230px, 22.5vw, 440px) + 1.5rem);
-  }
-  /* Cerca de las fotos, para dejar ver la portada de la universidad */
-  .tarjeta {
-    justify-self: end;
-  }
-
-  /* Cuatro marcos inclinados sobre una banda blanca cuyo borde sigue la misma inclinación */
-  .tira {
-    position: absolute;
-    inset: 0 0 0 auto;
-    display: block;
-    width: clamp(230px, 22.5vw, 440px);
-    filter: drop-shadow(-4px 0 10px rgb(0 34 68 / 0.2));
-  }
-  .tira::before {
-    position: absolute;
-    inset: 0;
-    background: #fafbfc;
-    clip-path: polygon(36.7% 0, 100% 0, 100% 100%, 0 100%);
-    content: "";
-  }
-  .marco {
-    position: absolute;
-    overflow: hidden;
-  }
-  .marco:nth-child(1) {
-    inset: 0 0 74% 30.3%;
-    clip-path: polygon(13.6% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .marco:nth-child(2) {
-    inset: 27.3% 0 48% 19.4%;
-    clip-path: polygon(11.2% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .marco:nth-child(3) {
-    inset: 53.2% 0 25.5% 10.3%;
-    clip-path: polygon(8.5% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .marco:nth-child(4) {
-    inset: 75.8% 0 0 0;
-    clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  .foto {
-    opacity: 0;
-    transition: opacity 0.9s ease;
-  }
-  .foto[data-visible="true"] {
-    opacity: 1;
+    justify-items: end;
+    padding-right: clamp(1.5rem, 3vw, 5rem);
+    background-position: center;
   }
 }
