@@ -18,6 +18,7 @@ app.add_middleware(
     allow_origins=config.origenes,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Content-Disposition"],
 )
 for modulo in (publico, fichas, administracion):
     app.include_router(modulo.router, prefix="/api/v1")

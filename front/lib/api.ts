@@ -13,7 +13,11 @@ export class ErrorApi extends Error {
 
 type Opciones = { metodo?: string; cuerpo?: unknown; token?: string | null };
 
-export async function api<T>(ruta: string, { metodo, cuerpo, token }: Opciones = {}): Promise<T> {
+/** Hace la petición y convierte cualquier falla en un mensaje para mostrar. */
+export async function pedir(
+  ruta: string,
+  { metodo, cuerpo, token }: Opciones = {},
+): Promise<Response> {
   const encabezados: Record<string, string> = {};
   if (cuerpo !== undefined) encabezados["Content-Type"] = "application/json";
   if (token) encabezados.Authorization = `Bearer ${token}`;
@@ -28,9 +32,8 @@ export async function api<T>(ruta: string, { metodo, cuerpo, token }: Opciones =
   } catch {
     throw new ErrorApi(0, "No se pudo conectar con el servidor. Intenta de nuevo.");
   }
-  if (respuesta.status === 204) return undefined as T;
-  const datos = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => null);
     const detalle = datos?.detail;
     const mensaje =
       typeof detalle === "string"
@@ -40,5 +43,10 @@ export async function api<T>(ruta: string, { metodo, cuerpo, token }: Opciones =
           : "Algo falló en el servidor. Intenta de nuevo.";
     throw new ErrorApi(respuesta.status, mensaje);
   }
-  return datos as T;
+  return respuesta;
+}
+
+export async function api<T>(ruta: string, opciones?: Opciones): Promise<T> {
+  const respuesta = await pedir(ruta, opciones);
+  return respuesta.status === 204 ? (undefined as T) : await respuesta.json();
 }

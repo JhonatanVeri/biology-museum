@@ -1,9 +1,11 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { Descargas } from "@/components/Descargas";
 import { FormularioFicha } from "@/components/panel/FormularioFicha";
 import { Fotos } from "@/components/panel/Fotos";
 import { Cargando, Etiqueta, Falla, Titulo } from "@/components/panel/piezas";
@@ -15,6 +17,7 @@ import type { Contenido, FichaAdmin } from "@/lib/tipos";
 export default function Ficha() {
   const { id } = useParams<{ id: string }>();
   const llamar = useApi();
+  const { getToken } = useAuth();
   const cache = useQueryClient();
   const router = useRouter();
   const [elegida, setElegida] = useState<number>();
@@ -163,6 +166,15 @@ export default function Ficha() {
                 </li>
               ))}
             </ul>
+          </section>
+          <section className="tarjeta p-4">
+            <h2 className="mb-3 font-bold">Descargar versión {version.numero}</h2>
+            <Descargas
+              key={version.numero}
+              ruta={`/fichas/${id}/versiones/${version.numero}`}
+              formatos={["pdf", "imagen", "word", "excel"]}
+              token={getToken}
+            />
           </section>
           {publicada && <DescargarQR codigo={ficha.codigo} />}
           <p className="px-1 text-xs text-tenue">Código de la ficha: {ficha.codigo}</p>

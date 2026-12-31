@@ -1,11 +1,12 @@
 """Catálogo abierto: solo muestra versiones publicadas de fichas que no están en la papelera."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import contains_eager, selectinload
 
+from app import documentos
 from app.db import DB
 from app.models import Especie, EspecieVersion, Estado, VersionImagen, Visita
 from app.schemas import FichaPublica, PaginaPublica, VisitaNueva
@@ -35,6 +36,13 @@ def _consulta():
             selectinload(EspecieVersion.imagenes).joinedload(VersionImagen.imagen),
         )
     )
+
+
+def _buscar(db: DB, codigo: str) -> EspecieVersion:
+    version = db.scalar(_consulta().where(*VISIBLE, Especie.codigo == codigo))
+    if version is None:
+        raise HTTPException(404, "Esta ficha no existe o no está publicada")
+    return version
 
 
 @router.get("/categorias")
@@ -81,10 +89,12 @@ def listar(
 
 @router.get("/fichas/{codigo}")
 def detalle(codigo: str, db: DB) -> FichaPublica:
-    version = db.scalar(_consulta().where(*VISIBLE, Especie.codigo == codigo))
-    if version is None:
-        raise HTTPException(404, "Esta ficha no existe o no está publicada")
-    return _salida(version)
+    return _salida(_buscar(db, codigo))
+
+
+@router.get("/fichas/{codigo}/descargas/{formato}")
+def descargar(codigo: str, formato: Literal["pdf", "imagen"], db: DB) -> Response:
+    return documentos.descargar(_buscar(db, codigo), formato)
 
 
 @router.post("/fichas/{codigo}/visitas", status_code=204)

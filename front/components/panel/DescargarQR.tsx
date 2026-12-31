@@ -2,21 +2,13 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
+import { guardarArchivo } from "@/lib/descargas";
 import type { EtiquetaQR } from "@/lib/tipos";
 import { Falla } from "./piezas";
 import { AvisoLocal, QR } from "./QR";
 import { useApi } from "./sesion";
 
 const LADO_PNG = 1200;
-
-function descargar(archivo: Blob, nombre: string) {
-  const url = URL.createObjectURL(archivo);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /** Un SVG suelto necesita su espacio de nombres, y tamaño para poder dibujarlo. */
 function archivoSvg(svg: string): Blob {
@@ -53,7 +45,7 @@ export function DescargarQR({ codigo }: { codigo: string }) {
   });
   const bajar = useMutation({
     mutationFn: async ({ svg, formato }: { svg: string; formato: "png" | "svg" }) =>
-      descargar(
+      guardarArchivo(
         formato === "png" ? await archivoPng(svg) : archivoSvg(svg),
         `qr-${codigo}.${formato}`,
       ),

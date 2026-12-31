@@ -48,6 +48,8 @@ Las demás cuentas las aprueba el super admin desde **Usuarios**.
 | --- | --- | --- | --- |
 | Ver fichas publicadas | Sí | Sí | Sí |
 | Crear, editar, publicar y eliminar fichas | | Sí | |
+| Descargar en PDF e imagen | Publicadas | Todas | Publicadas |
+| Descargar en Word y Excel | | Sí | |
 | Estadísticas de visitas | | Sí | |
 | Auditoría | | La propia | La de todos |
 | Usuarios y estado del sistema | | | Sí |
@@ -104,10 +106,10 @@ Los colores están en `front/app/globals.css`. Falta confirmar:
 
 - [ ] `--color-biologia`: es provisional, va el color del logo del programa.
 - [ ] `--color-azul`: el código exacto del azul institucional.
-- [ ] Cuál logo de Biología está vigente y si el museo tiene uno propio.
+- [ ] Logo de Biología y del museo. Al guardarlos como `back/app/assets/biologia.png` y `museo.png`
+      aparecen solos en el encabezado de las descargas.
 
 ## Qué falta
 
-- [ ] Descargas: PDF e imagen para visitantes; PDF, Excel, Word e imagen para admins
 - [ ] Historial de sesiones para el super admin
 - [ ] Confirmar con el museo los campos exactos de la ficha
