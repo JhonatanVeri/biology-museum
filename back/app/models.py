@@ -184,10 +184,10 @@ class Auditoria(Base):
     usuario: Mapped[Usuario | None] = relationship()
 
 
-class FotoIngreso(Base):
-    """Fotos que acompañan la página de inicio de sesión."""
+class FotoGaleria(Base):
+    """Fotos del museo que aparecen en la portada del catálogo."""
 
-    __tablename__ = "fotos_ingreso"
+    __tablename__ = "fotos_galeria"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     posicion: Mapped[int]

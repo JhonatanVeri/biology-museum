@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Foto } from "@/components/Foto";
+import { FranjaFotos } from "@/components/FranjaFotos";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { api } from "@/lib/api";
 import type { FichaPublica, Pagina } from "@/lib/tipos";
@@ -31,22 +32,27 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
     pagina: String(filtros.pagina),
     por_pagina: String(POR_PAGINA),
   });
-  const [{ total, fichas }, categorias] = await Promise.all([
+  const [{ total, fichas }, categorias, fotos] = await Promise.all([
     api<Pagina<FichaPublica>>(`/publico/fichas?${p}`),
     api<string[]>("/publico/categorias"),
+    // Las fotos son un adorno: si fallan, el catálogo se ve igual
+    api<string[]>("/publico/galeria").catch(() => []),
   ]);
   const paginas = Math.ceil(total / POR_PAGINA);
 
   return (
     <MarcoPublico>
       <section className="bg-azul pb-20 pt-10 text-white sm:pt-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-            Las especies del museo, ficha por ficha
-          </h1>
-          <p className="mt-4 max-w-xl text-white/85">
-            Busca una especie o escanea el código QR que encuentras junto a cada ejemplar.
-          </p>
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+              Las especies del museo, ficha por ficha
+            </h1>
+            <p className="mt-4 max-w-xl text-white/85">
+              Busca una especie o escanea el código QR que encuentras junto a cada ejemplar.
+            </p>
+          </div>
+          <FranjaFotos fotos={fotos} />
         </div>
       </section>
 

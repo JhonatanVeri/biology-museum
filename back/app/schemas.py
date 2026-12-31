@@ -92,12 +92,12 @@ class ImagenNueva(BaseModel):
     url: str = Field(max_length=1000)
 
 
-class FotoIngresoNueva(BaseModel):
+class FotoGaleriaNueva(BaseModel):
     public_id: str = Field(max_length=255)
     url: str = Field(max_length=1000)
 
 
-class FotoIngresoSalida(Salida):
+class FotoGaleriaSalida(Salida):
     id: uuid.UUID
     url: str
 
