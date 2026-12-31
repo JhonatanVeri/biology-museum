@@ -8,7 +8,7 @@ config = get_config()
 local = config.entorno == "desarrollo"
 
 app = FastAPI(
-    title="Museo de Biología · Universidad de Pamplona",
+    title="Museo de Ciencias Naturales José Celestino Mutis · Universidad de Pamplona",
     docs_url="/docs" if local else None,
     redoc_url=None,
     openapi_url="/openapi.json" if local else None,

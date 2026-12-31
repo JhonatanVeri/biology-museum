@@ -1,4 +1,4 @@
-# Museo de Biología · Universidad de Pamplona
+# Museo de Ciencias Naturales José Celestino Mutis · Universidad de Pamplona
 
 Fichas taxonómicas del museo: catálogo público, códigos QR y panel de administración.
 

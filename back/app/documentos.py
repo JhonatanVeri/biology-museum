@@ -54,7 +54,9 @@ Formato = Literal["pdf", "imagen", "word", "excel"]
 ASSETS = Path(__file__).parent / "assets"
 LOGOS = [p for n in ("escudo.png", "museo.png", "biologia.png") if (p := ASSETS / n).exists()]
 INSTITUCION = "Universidad de Pamplona"
-MUSEO = "Museo de Biología"
+# En dos renglones, para que quepa junto a los logos
+MUSEO_RENGLONES = ("Museo de Ciencias Naturales", "José Celestino Mutis")
+MUSEO = " ".join(MUSEO_RENGLONES)
 ROJO, AZUL, GRIS, TENUE = "99000A", "003366", "DADADA", "56616F"
 
 for _estilo in ("Regular", "Bold", "Italic"):
@@ -147,9 +149,10 @@ def pdf(h: Hoja) -> bytes:
             x += w + 0.5 * cm
         lienzo.setFillColor(colors.HexColor(f"#{AZUL}"))
         lienzo.setFont("Montserrat-Bold", 13)
-        lienzo.drawRightString(ancho - margen, base + 0.95 * cm, MUSEO)
+        lienzo.drawRightString(ancho - margen, base + 1.3 * cm, MUSEO_RENGLONES[0])
+        lienzo.drawRightString(ancho - margen, base + 0.75 * cm, MUSEO_RENGLONES[1])
         lienzo.setFont("Montserrat-Regular", 9)
-        lienzo.drawRightString(ancho - margen, base + 0.45 * cm, INSTITUCION)
+        lienzo.drawRightString(ancho - margen, base + 0.25 * cm, INSTITUCION)
         lienzo.setStrokeColor(colors.HexColor(f"#{GRIS}"))
         lienzo.line(margen, base - 0.3 * cm, ancho - margen, base - 0.3 * cm)
         lienzo.line(margen, 1.6 * cm, ancho - margen, 1.6 * cm)
@@ -268,7 +271,9 @@ def word(h: Hoja) -> bytes:
         logos.add_picture(str(logo), width=Cm(w))
         logos.add_text("  ")
     derecha.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    escribir(derecha.paragraphs[0], f"{MUSEO}\n", cuerpo=13, color=AZUL, bold=True)
+    escribir(
+        derecha.paragraphs[0], "\n".join((*MUSEO_RENGLONES, "")), cuerpo=13, color=AZUL, bold=True
+    )
     escribir(derecha.paragraphs[0], INSTITUCION, cuerpo=9, color=AZUL)
 
     pie = seccion.footer.paragraphs[0]
@@ -351,7 +356,7 @@ def excel(h: Hoja) -> bytes:
         dibujar(logo, f"{columna}1", 150, 78)
         if columna != "A":
             hoja.column_dimensions[columna].width = 22
-    poner("B1", f"{MUSEO}\n{INSTITUCION}", bold=True, size=13, color=AZUL)
+    poner("B1", "\n".join((*MUSEO_RENGLONES, INSTITUCION)), bold=True, size=13, color=AZUL)
 
     filas = [("Nombre común", h.comun), ("Nombre científico", h.cientifico), *h.datos]
     fila = 3

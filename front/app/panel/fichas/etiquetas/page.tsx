@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Cargando, Falla, Mensaje, Titulo } from "@/components/panel/piezas";
 import { AvisoLocal, QR } from "@/components/panel/QR";
 import { useApi } from "@/components/panel/sesion";
+import { MUSEO } from "@/lib/museo";
 import type { EtiquetaQR } from "@/lib/tipos";
 
 export default function Etiquetas() {
@@ -76,7 +77,8 @@ export default function Etiquetas() {
                     <QR etiqueta={e} className="w-full max-w-40" />
                     <b className="leading-tight">{e.nombre_comun}</b>
                     <i className="text-sm">{e.nombre_cientifico}</i>
-                    <span className="mt-1 text-xs text-tenue">Museo de Biología, {e.codigo}</span>
+                    <span className="mt-1 text-xs text-balance text-tenue">{MUSEO}</span>
+                    <span className="text-xs text-tenue">{e.codigo}</span>
                   </label>
                 </li>
               );
