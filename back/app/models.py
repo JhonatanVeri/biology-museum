@@ -9,6 +9,7 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     Enum,
@@ -202,6 +203,56 @@ class FotoGaleria(Base):
     public_id: Mapped[str] = mapped_column(String(255), unique=True)
     url: Mapped[str] = mapped_column(Text)
     creada_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
+
+
+class Recorrido(Base):
+    """Ruta por varias fichas del museo, con preguntas opcionales."""
+
+    __tablename__ = "recorridos"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Va en el QR de la entrada: no cambia nunca
+    codigo: Mapped[str] = mapped_column(String(12), unique=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    descripcion: Mapped[str] = mapped_column(Text, default="")
+    publicado: Mapped[bool] = mapped_column(default=False)
+    creado_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
+
+    paradas: Mapped[list["Parada"]] = relationship(
+        order_by="Parada.posicion", cascade="all, delete-orphan"
+    )
+
+
+class Parada(Base):
+    __tablename__ = "recorrido_paradas"
+
+    recorrido_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recorridos.id", ondelete="CASCADE"), primary_key=True
+    )
+    posicion: Mapped[int] = mapped_column(primary_key=True)
+    especie_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("especies.id", ondelete="CASCADE"), index=True
+    )
+    # Sin pregunta, la parada solo muestra la especie
+    pregunta: Mapped[str] = mapped_column(Text, default="")
+    opciones: Mapped[list[str]] = mapped_column(JSON, default=list)
+    correcta: Mapped[int | None]
+    explicacion: Mapped[str] = mapped_column(Text, default="")
+
+    especie: Mapped[Especie] = relationship()
+
+
+class EventoRecorrido(Base):
+    """Alguien empezó o terminó un recorrido. No guarda quién."""
+
+    __tablename__ = "recorrido_eventos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recorrido_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recorridos.id", ondelete="CASCADE"), index=True
+    )
+    termino: Mapped[bool]
+    fecha: Mapped[datetime] = mapped_column(FECHA, default=ahora, index=True)
 
 
 class Visita(Base):

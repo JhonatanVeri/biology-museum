@@ -21,7 +21,9 @@ from app.models import (
     Especie,
     EspecieVersion,
     Estado,
+    EventoRecorrido,
     Origen,
+    Recorrido,
     Rol,
     Usuario,
     Visita,
@@ -34,6 +36,7 @@ from app.schemas import (
     Estadisticas,
     FichaVista,
     PaginaAuditoria,
+    RecorridoVisto,
     Servicio,
     SesionSalida,
     UsuarioSalida,
@@ -181,6 +184,17 @@ def estadisticas(db: DB, _: Admin, dias: Annotated[int, Query(ge=1, le=365)] = 3
         d: (q, w)
         for d, q, w in db.execute(select(dia, qr, web).where(Visita.fecha >= desde).group_by(dia))
     }
+    recorridos = db.execute(
+        select(
+            Recorrido.nombre,
+            func.count().filter(EventoRecorrido.termino.is_(False)),
+            func.count().filter(EventoRecorrido.termino),
+        )
+        .join(EventoRecorrido, EventoRecorrido.recorrido_id == Recorrido.id)
+        .where(EventoRecorrido.fecha >= desde)
+        .group_by(Recorrido.id)
+        .order_by(func.count().desc(), Recorrido.nombre)
+    )
     fechas = [(desde + timedelta(days=n)).date() for n in range(dias)]
     publicadas = db.scalar(
         select(func.count())
@@ -197,6 +211,7 @@ def estadisticas(db: DB, _: Admin, dias: Annotated[int, Query(ge=1, le=365)] = 3
             FichaVista(codigo=c, nombre_comun=n, nombre_cientifico=s, qr=q, web=w, total=t)
             for c, n, s, q, w, t in ranking
         ],
+        recorridos=[RecorridoVisto(nombre=n, empezaron=e, terminaron=t) for n, e, t in recorridos],
         por_dia=[
             DiaVisitas(dia=f, qr=por_dia.get(f, (0, 0))[0], web=por_dia.get(f, (0, 0))[1])
             for f in fechas
