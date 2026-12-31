@@ -1,0 +1,42 @@
+import hashlib
+import time
+
+import httpx
+
+from app.config import get_config
+
+CARPETA = "museo-biologia"
+
+
+def firmar(parametros: dict[str, object]) -> str:
+    texto = "&".join(f"{k}={v}" for k, v in sorted(parametros.items()))
+    # Cloudinary define esta firma con SHA-1
+    return hashlib.sha1((texto + get_config().cloudinary_api_secret).encode()).hexdigest()
+
+
+def permiso_de_subida() -> dict[str, object]:
+    """El navegador sube la foto directo a Cloudinary; el secreto nunca sale del servidor."""
+    config = get_config()
+    parametros = {"folder": CARPETA, "timestamp": int(time.time())}
+    return {
+        **parametros,
+        "firma": firmar(parametros),
+        "api_key": config.cloudinary_api_key,
+        "cloud_name": config.cloudinary_cloud_name,
+    }
+
+
+def es_nuestra(public_id: str, url: str) -> bool:
+    base = f"https://res.cloudinary.com/{get_config().cloudinary_cloud_name}/image/upload/"
+    return public_id.startswith(f"{CARPETA}/") and url.startswith(base) and public_id in url
+
+
+def borrar(public_id: str) -> bool:
+    config = get_config()
+    parametros = {"public_id": public_id, "timestamp": int(time.time())}
+    respuesta = httpx.post(
+        f"https://api.cloudinary.com/v1_1/{config.cloudinary_cloud_name}/image/destroy",
+        data={**parametros, "signature": firmar(parametros), "api_key": config.cloudinary_api_key},
+        timeout=10,
+    )
+    return respuesta.is_success and respuesta.json().get("result") in ("ok", "not found")

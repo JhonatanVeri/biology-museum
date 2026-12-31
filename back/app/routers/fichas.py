@@ -1,0 +1,158 @@
+"""Gestión de fichas. Solo admins: el super admin no toca el contenido."""
+
+import uuid
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import selectinload
+
+from app import cloudinary, servicios
+from app.auth import Admin
+from app.config import get_config
+from app.db import DB
+from app.models import Especie, EspecieVersion, Estado, VersionImagen
+from app.schemas import ContenidoFicha, FichaAdmin, ImagenNueva, PaginaAdmin, VersionSalida
+
+router = APIRouter(prefix="/fichas", tags=["fichas"])
+
+CARGA = (
+    selectinload(Especie.versiones)
+    .selectinload(EspecieVersion.imagenes)
+    .joinedload(VersionImagen.imagen)
+)
+
+
+def _salida(e: Especie) -> FichaAdmin:
+    return FichaAdmin(
+        id=e.id,
+        codigo=e.codigo,
+        eliminada_en=e.eliminada_en,
+        versiones=[
+            VersionSalida(
+                **servicios.contenido(v),
+                numero=v.numero,
+                estado=v.estado,
+                creada_en=v.creada_en,
+                modificada_en=v.modificada_en,
+                imagenes=servicios.imagenes(v),
+            )
+            for v in e.versiones
+        ],
+    )
+
+
+def _guardar(db: DB, especie_id: uuid.UUID) -> FichaAdmin:
+    db.commit()
+    db.expire_all()
+    return _salida(db.scalars(select(Especie).where(Especie.id == especie_id).options(CARGA)).one())
+
+
+@router.get("")
+def listar(
+    db: DB,
+    _: Admin,
+    buscar: Annotated[str, Query(max_length=100)] = "",
+    estado: Estado | None = None,
+    papelera: bool = False,
+    pagina: Annotated[int, Query(ge=1)] = 1,
+    por_pagina: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> PaginaAdmin:
+    filtros = [Especie.eliminada_en.is_not(None) if papelera else Especie.eliminada_en.is_(None)]
+    if buscar.strip():
+        patron = f"%{servicios.escapar_like(buscar.strip())}%"
+        filtros.append(
+            Especie.versiones.any(
+                or_(
+                    EspecieVersion.nombre_comun.ilike(patron, escape="\\"),
+                    EspecieVersion.nombre_cientifico.ilike(patron, escape="\\"),
+                )
+            )
+        )
+    if estado:
+        filtros.append(Especie.versiones.any(EspecieVersion.estado == estado))
+    total = db.scalar(select(func.count()).select_from(Especie).where(*filtros))
+    especies = db.scalars(
+        select(Especie)
+        .where(*filtros)
+        .options(CARGA)
+        .order_by(Especie.creada_en.desc(), Especie.id)
+        .offset((pagina - 1) * por_pagina)
+        .limit(por_pagina)
+    )
+    return PaginaAdmin(total=total or 0, fichas=[_salida(e) for e in especies])
+
+
+@router.post("", status_code=201)
+def crear(datos: ContenidoFicha, db: DB, admin: Admin) -> FichaAdmin:
+    return _guardar(db, servicios.crear(db, admin, datos).id)
+
+
+@router.post("/imagenes/firma")
+def firmar_subida(_: Admin) -> dict[str, object]:
+    if not get_config().cloudinary_listo:
+        raise HTTPException(503, "Falta configurar Cloudinary en el servidor")
+    return cloudinary.permiso_de_subida()
+
+
+@router.get("/{especie_id}")
+def detalle(especie_id: uuid.UUID, db: DB, _: Admin) -> FichaAdmin:
+    especie = db.scalar(select(Especie).where(Especie.id == especie_id).options(CARGA))
+    if especie is None:
+        raise HTTPException(404, "No se encontró la ficha")
+    return _salida(especie)
+
+
+@router.delete("/{especie_id}", status_code=204)
+def eliminar(especie_id: uuid.UUID, db: DB, admin: Admin) -> None:
+    servicios.eliminar(db, admin, servicios.buscar_especie(db, especie_id))
+    db.commit()
+
+
+@router.post("/{especie_id}/restaurar")
+def restaurar(especie_id: uuid.UUID, db: DB, admin: Admin) -> FichaAdmin:
+    servicios.restaurar(db, admin, servicios.buscar_especie(db, especie_id, eliminada=True))
+    return _guardar(db, especie_id)
+
+
+@router.post("/{especie_id}/versiones", status_code=201)
+def nueva_version(especie_id: uuid.UUID, db: DB, admin: Admin) -> FichaAdmin:
+    servicios.nueva_version(db, admin, servicios.buscar_especie(db, especie_id))
+    return _guardar(db, especie_id)
+
+
+@router.put("/{especie_id}/versiones/{numero}")
+def editar(
+    especie_id: uuid.UUID, numero: int, datos: ContenidoFicha, db: DB, admin: Admin
+) -> FichaAdmin:
+    servicios.editar(db, admin, servicios.buscar_especie(db, especie_id), numero, datos)
+    return _guardar(db, especie_id)
+
+
+@router.post("/{especie_id}/versiones/{numero}/{estado}")
+def cambiar_estado(
+    especie_id: uuid.UUID,
+    numero: int,
+    estado: Literal["publicada", "privada"],
+    db: DB,
+    admin: Admin,
+) -> FichaAdmin:
+    especie = servicios.buscar_especie(db, especie_id)
+    servicios.cambiar_estado(db, admin, especie, numero, Estado(estado))
+    return _guardar(db, especie_id)
+
+
+@router.put("/{especie_id}/versiones/{numero}/imagenes")
+def poner_imagen(
+    especie_id: uuid.UUID, numero: int, datos: ImagenNueva, db: DB, admin: Admin
+) -> FichaAdmin:
+    servicios.poner_imagen(db, admin, servicios.buscar_especie(db, especie_id), numero, datos)
+    return _guardar(db, especie_id)
+
+
+@router.delete("/{especie_id}/versiones/{numero}/imagenes/{orden}")
+def quitar_imagen(
+    especie_id: uuid.UUID, numero: int, orden: int, db: DB, admin: Admin
+) -> FichaAdmin:
+    servicios.quitar_imagen(db, admin, servicios.buscar_especie(db, especie_id), numero, orden)
+    return _guardar(db, especie_id)
