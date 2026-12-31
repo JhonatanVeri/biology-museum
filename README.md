@@ -86,11 +86,17 @@ La búsqueda ignora tildes. De una misma conexión se cuentan hasta 40 visitas p
 cada hora; no se guarda la IP. El catálogo público reutiliza las respuestas hasta un minuto, así que un
 cambio puede tardar eso en verse. El mapa del sitio está en `/sitemap.xml`.
 
+## El ejemplar en el museo
+
+Cada ficha puede decir en qué sala y vitrina está (los recorridos la muestran) y los datos de colecta.
+El lugar de colecta de una especie amenazada no se publica. La ficha ofrece un mapa de los registros
+de la especie en [GBIF](https://www.gbif.org), que solo se carga al abrirlo.
+
 ## Datos abiertos
 
 Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),
-el estándar de las colecciones biológicas. Es una lista de especies (núcleo *Taxon*). Para publicar los
-ejemplares del museo harían falta otros datos: número de catálogo, fecha y lugar de colecta.
+el estándar de las colecciones biológicas. Cada fila es una especie (núcleo *Taxon*) y, si la ficha tiene número de catálogo, fecha y lugar de
+colecta, incluye también esos datos del ejemplar.
 
 ## Trabajar en el código
 

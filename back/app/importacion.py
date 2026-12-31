@@ -36,6 +36,12 @@ COLUMNAS = {
     "Estado de conservación": "estado_conservacion",
     "Área de distribución": "area_distribucion",
     "Autor": "autor",
+    "Sala": "sala",
+    "Vitrina": "vitrina",
+    "Número de catálogo": "numero_catalogo",
+    "Fecha de colecta": "fecha_colecta",
+    "Lugar de colecta": "lugar_colecta",
+    "Colector": "colector",
 }
 ROTULOS = {campo: rotulo.removesuffix(" *") for rotulo, campo in COLUMNAS.items()}
 
@@ -132,6 +138,8 @@ def _explicar(error: ValidationError) -> str:
         rotulo = ROTULOS[str(e["loc"][0])]
         if e["type"].endswith("too_long"):
             mensajes.append(f"{rotulo}: máximo {e['ctx']['max_length']} caracteres")
+        elif e["type"] == "value_error":
+            mensajes.append(f"{rotulo}: {e['ctx']['error']}")
         else:
             mensajes.append(f"{rotulo}: es obligatorio")
     return ". ".join(mensajes)

@@ -6,11 +6,13 @@ import { cache } from "react";
 import { Descargas } from "@/components/Descargas";
 import { Escuchar } from "@/components/Escuchar";
 import { Galeria } from "@/components/Galeria";
+import { MapaDistribucion } from "@/components/MapaDistribucion";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { RegistrarVisita } from "@/components/RegistrarVisita";
 import { api, ErrorApi } from "@/lib/api";
 import { alCompartir } from "@/lib/compartir";
 import { fecha } from "@/lib/fechas";
+import { ubicacion } from "@/lib/museo";
 import { clasificacion } from "@/lib/taxonomia";
 import type { FichaPublica } from "@/lib/tipos";
 
@@ -36,6 +38,7 @@ export default async function Ficha({ params, searchParams }: Props) {
   const f = await buscarFicha((await params).codigo);
   const origen = (await searchParams).o === "qr" ? "qr" : "web";
   const datos = [
+    ["En el museo", ubicacion(f.sala, f.vitrina)],
     ["Categoría", f.categoria],
     ["Especie", f.especie_nombre],
     ["Clasificación", clasificacion(f)],
@@ -43,6 +46,10 @@ export default async function Ficha({ params, searchParams }: Props) {
     ["Estado de conservación", f.estado_conservacion],
     ["Área de distribución", f.area_distribucion],
     ["Autor", f.autor],
+    ["Número de catálogo", f.numero_catalogo],
+    ["Fecha de colecta", f.fecha_colecta],
+    ["Lugar de colecta", f.lugar_colecta],
+    ["Colector", f.colector],
   ].filter(([, valor]) => valor);
 
   const audio = [
@@ -88,6 +95,7 @@ export default async function Ficha({ params, searchParams }: Props) {
             </p>
           </div>
         </div>
+        <MapaDistribucion nombre={f.nombre_cientifico} />
       </article>
     </MarcoPublico>
   );

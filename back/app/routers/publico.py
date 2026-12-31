@@ -10,7 +10,7 @@ from app import documentos, visitas
 from app.db import DB
 from app.models import Especie, EspecieVersion, Estado, VersionImagen, Visita
 from app.schemas import FichaPublica, PaginaPublica, VisitaNueva
-from app.servicios import coincide, contenido, imagenes
+from app.servicios import coincide, contenido, imagenes, lugar_publico
 
 router = APIRouter(prefix="/publico", tags=["público"])
 
@@ -19,7 +19,7 @@ VISIBLE = (EspecieVersion.estado == Estado.PUBLICADA, Especie.eliminada_en.is_(N
 
 def _salida(v: EspecieVersion) -> FichaPublica:
     return FichaPublica(
-        **contenido(v),
+        **contenido(v) | {"lugar_colecta": lugar_publico(v)},
         codigo=v.especie.codigo,
         version=v.numero,
         actualizada_en=v.modificada_en,

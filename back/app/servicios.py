@@ -240,3 +240,19 @@ def purgar(db: Session) -> dict[str, int]:
         )
         borradas += 1
     return {"borradas": borradas, "pendientes": pendientes}
+
+
+def lugar_publico(v: EspecieVersion) -> str:
+    """De una especie amenazada no se publica dónde se colectó: ayudaría a capturarla."""
+    estado = v.estado_conservacion.lower()
+    amenazada = (
+        estado.strip() in ("vu", "en", "cr") or "vulnerable" in estado or "peligro" in estado
+    )
+    return "" if amenazada else v.lugar_colecta
+
+
+def ubicacion(v: EspecieVersion) -> str:
+    """Por ejemplo: «Sala 2, vitrina 4»."""
+    partes = [f"{n} {valor}" for n, valor in (("sala", v.sala), ("vitrina", v.vitrina)) if valor]
+    texto = ", ".join(partes)
+    return texto[:1].upper() + texto[1:]

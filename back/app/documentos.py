@@ -114,6 +114,11 @@ def preparar(version: EspecieVersion) -> Hoja:
         ("Estado de conservación", version.estado_conservacion),
         ("Área de distribución", version.area_distribucion),
         ("Autor", version.autor),
+        ("Ubicación en el museo", servicios.ubicacion(version)),
+        ("Número de catálogo", version.numero_catalogo),
+        ("Fecha de colecta", version.fecha_colecta),
+        ("Lugar de colecta", servicios.lugar_publico(version)),
+        ("Colector", version.colector),
     ]
     return Hoja(
         codigo=especie.codigo,
