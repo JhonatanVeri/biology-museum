@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Descargas } from "@/components/Descargas";
+import { Escuchar } from "@/components/Escuchar";
 import { Galeria } from "@/components/Galeria";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { RegistrarVisita } from "@/components/RegistrarVisita";
@@ -41,6 +42,12 @@ export default async function Ficha({ params, searchParams }: Props) {
     ["Autor", f.autor],
   ].filter(([, valor]) => valor);
 
+  const audio = [
+    `${f.nombre_comun}.`,
+    `Nombre científico: ${f.nombre_cientifico}.`,
+    ...datos.filter(([nombre]) => nombre !== "Especie").map(([nombre, v]) => `${nombre}: ${v}.`),
+  ];
+
   return (
     <MarcoPublico>
       <RegistrarVisita codigo={f.codigo} origen={origen} />
@@ -69,7 +76,8 @@ export default async function Ficha({ params, searchParams }: Props) {
                 </div>
               ))}
             </dl>
-            <div className="border-t border-borde px-5 py-4 sm:px-7">
+            <div className="grid gap-2 border-t border-borde px-5 py-4 sm:px-7">
+              <Escuchar textos={audio} />
               <Descargas ruta={`/publico/fichas/${f.codigo}`} formatos={["pdf", "imagen"]} />
             </div>
             <p className="bg-fondo px-5 py-3 text-xs text-tenue sm:px-7">
