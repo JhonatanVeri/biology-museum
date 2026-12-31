@@ -184,6 +184,18 @@ class Auditoria(Base):
     usuario: Mapped[Usuario | None] = relationship()
 
 
+class FotoIngreso(Base):
+    """Fotos que acompañan la página de inicio de sesión."""
+
+    __tablename__ = "fotos_ingreso"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    posicion: Mapped[int]
+    public_id: Mapped[str] = mapped_column(String(255), unique=True)
+    url: Mapped[str] = mapped_column(Text)
+    creada_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
+
+
 class Visita(Base):
     """Cada apertura de una ficha. No guarda datos de quien la visita."""
 
