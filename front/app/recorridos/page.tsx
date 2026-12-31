@@ -15,15 +15,15 @@ export default async function Recorridos() {
   const recorridos = await api<RecorridoResumen[]>("/publico/recorridos");
   return (
     <MarcoPublico>
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-        <h1 className="text-3xl font-bold text-azul sm:text-4xl">Recorridos</h1>
-        <p className="mt-3 max-w-xl text-tenue">
+      <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <h1 className="text-3xl font-bold tracking-tight text-azul sm:text-4xl">Recorridos</h1>
+        <p className="mt-4 max-w-xl text-base text-tenue sm:text-lg">
           Sigue una ruta por el museo, busca cada ejemplar y responde las preguntas.
         </p>
         {recorridos.length === 0 ? (
-          <p className="tarjeta mt-8 p-10 text-center">Todavía no hay recorridos publicados.</p>
+          <p className="tarjeta mt-12 p-12 text-center">Todavía no hay recorridos publicados.</p>
         ) : (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {recorridos.map((r) => (
               <li key={r.codigo}>
                 <Link
@@ -37,14 +37,14 @@ export default async function Recorridos() {
                       tamanos="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
                     />
                   </span>
-                  <span className="block p-5">
+                  <span className="block p-6">
                     <span className="text-xs font-semibold text-biologia">
                       {r.paradas === 1 ? "1 parada" : `${r.paradas} paradas`}
                     </span>
-                    <span className="mt-1 block text-lg font-bold group-hover:text-rojo">
+                    <span className="mt-2 block text-lg font-bold text-azul group-hover:text-rojo">
                       {r.nombre}
                     </span>
-                    <span className="block text-sm text-tenue">{r.descripcion}</span>
+                    <span className="mt-1 block text-sm text-tenue">{r.descripcion}</span>
                   </span>
                 </Link>
               </li>

@@ -70,7 +70,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
 
   if (!avance) {
     return (
-      <section className="mx-auto max-w-2xl px-4 pt-6 sm:pt-10">
+      <section className="mx-auto max-w-2xl px-4 pt-8 sm:pt-12">
         <div className="tarjeta overflow-hidden">
           <div className="relative aspect-video">
             <Foto
@@ -84,9 +84,9 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
             <p className="text-sm font-semibold text-biologia">
               Recorrido de {paradas.length === 1 ? "1 parada" : `${paradas.length} paradas`}
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-azul">{recorrido.nombre}</h1>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-azul">{recorrido.nombre}</h1>
             {recorrido.descripcion && (
-              <p className="mt-3 whitespace-pre-line">{recorrido.descripcion}</p>
+              <p className="mt-4 whitespace-pre-line">{recorrido.descripcion}</p>
             )}
             <button className="boton boton-rojo mt-6 w-full text-base" onClick={empezar}>
               Empezar <ArrowRight size={18} aria-hidden />
@@ -129,7 +129,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
   const respuesta = avance.respuestas[p.codigo];
   const ultima = avance.parada === paradas.length - 1;
   return (
-    <section className="mx-auto max-w-2xl px-4 pt-6">
+    <section className="mx-auto max-w-2xl px-4 pt-8">
       <p className="mb-2 text-sm font-semibold text-tenue">
         Parada {avance.parada + 1} de {paradas.length}
       </p>
@@ -137,7 +137,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
         {paradas.map((x, n) => (
           <span
             key={x.codigo}
-            className={`h-1.5 flex-1 rounded-full ${n <= avance.parada ? "bg-rojo" : "bg-gris"}`}
+            className={`h-2 flex-1 rounded-full ${n <= avance.parada ? "bg-rojo" : "bg-gris"}`}
           />
         ))}
       </div>
@@ -149,6 +149,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
             alt={p.nombre_comun}
             tamanos="(min-width: 700px) 670px, 100vw"
             prioridad
+            completa
           />
         </div>
         <div className="p-6">
@@ -156,7 +157,7 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
             {p.nombre_comun}
           </h1>
           <p className="italic text-tenue">{p.nombre_cientifico}</p>
-          <p className="mt-3">
+          <p className="mt-4">
             Busca este ejemplar en el museo.{" "}
             <Link
               href={`/fichas/${p.codigo}`}
@@ -199,9 +200,9 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
   const respondida = respuesta !== undefined;
   const acerto = respuesta === p.correcta;
   return (
-    <div className="mt-5 border-t border-borde pt-5">
+    <div className="mt-6 border-t border-borde pt-6">
       <h2 className="text-lg font-bold">{p.pregunta}</h2>
-      <ul className="mt-3 grid gap-2">
+      <ul className="mt-4 grid gap-2">
         {p.opciones.map((opcion, n) => {
           const correcta = respondida && n === p.correcta;
           const equivocada = respondida && n === respuesta && !acerto;
@@ -226,7 +227,7 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
           );
         })}
       </ul>
-      <p role="status" className="mt-3">
+      <p role="status" className="mt-4">
         {respondida && (
           <>
             <b>{acerto ? "¡Correcto!" : "No era esa."}</b> {p.explicacion}

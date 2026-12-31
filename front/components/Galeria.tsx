@@ -25,10 +25,16 @@ export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: stri
         aria-label={`Ampliar fotografía de ${nombre}`}
         className="tarjeta relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden"
       >
-        <Foto url={foto.url} alt={nombre} tamanos="(min-width: 1024px) 600px, 100vw" prioridad />
+        <Foto
+          url={foto.url}
+          alt={nombre}
+          tamanos="(min-width: 1024px) 600px, 100vw"
+          prioridad
+          completa
+        />
       </button>
       {imagenes.length > 1 && (
-        <div className="mt-3 flex gap-3">
+        <div className="mt-4 flex gap-4">
           {imagenes.map((i, n) => (
             <button
               key={i.orden}
