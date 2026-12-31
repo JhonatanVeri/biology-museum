@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+
+/* Identidad visual. Rojo, azul y gris: Universidad de Pamplona.
+   El azul está por confirmar con el manual. */
+@theme {
+  --font-sans: "Montserrat Variable", system-ui, sans-serif;
+
+  --color-rojo: #99000a;
+  --color-rojo-oscuro: #760008;
+  --color-azul: #003366;
+  --color-azul-oscuro: #002244;
+  --color-gris: #dadada;
+
+  /* PROVISIONAL: reemplazar por el color del logo del programa de Biología */
+  --color-biologia: #2b6350;
+
+  --color-tinta: #1b2430;
+  --color-tenue: #56616f;
+  --color-borde: #d5dae1;
+  --color-fondo: #f0f2f5;
+}
+
+@layer base {
+  body {
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .vidrio {
+    background: rgb(255 255 255 / 0.74);
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow: 0 8px 30px rgb(0 34 68 / 0.12);
+    backdrop-filter: blur(16px);
+  }
+  .tarjeta {
+    @apply rounded-2xl border border-borde bg-white;
+  }
+  .boton {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-50;
+  }
+  .boton-rojo {
+    @apply bg-rojo text-white hover:bg-rojo-oscuro;
+  }
+  .boton-claro {
+    @apply border border-borde bg-white text-azul hover:bg-fondo;
+  }
+  .campo {
+    @apply min-h-11 w-full rounded-lg border border-[#8c96a3] bg-white px-3 py-2 text-base;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

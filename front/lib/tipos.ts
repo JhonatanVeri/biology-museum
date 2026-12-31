@@ -1,0 +1,80 @@
+export type Estado = "borrador" | "publicada" | "privada" | "antigua";
+export type Origen = "qr" | "web";
+export type Rol = "admin" | "super_admin";
+
+export type Contenido = {
+  categoria: string;
+  especie_nombre: string;
+  nombre_comun: string;
+  nombre_cientifico: string;
+  medidas: string;
+  estado_conservacion: string;
+  area_distribucion: string;
+  autor: string;
+};
+
+export type Imagen = { orden: number; url: string };
+
+export type FichaPublica = Contenido & {
+  codigo: string;
+  version: number;
+  actualizada_en: string;
+  imagenes: Imagen[];
+};
+
+export type Version = Contenido & {
+  numero: number;
+  estado: Estado;
+  creada_en: string;
+  modificada_en: string;
+  imagenes: Imagen[];
+};
+
+export type FichaAdmin = {
+  id: string;
+  codigo: string;
+  eliminada_en: string | null;
+  versiones: Version[];
+};
+
+export type Pagina<T> = { total: number; fichas: T[] };
+
+export type Cuenta = {
+  id: string;
+  nombre: string;
+  correo: string;
+  rol: Rol | null;
+  activo: boolean;
+  creado_en: string;
+};
+
+export type Registro = {
+  id: number;
+  fecha: string;
+  usuario: string;
+  entidad: string;
+  etiqueta: string;
+  accion: string;
+  campo: string | null;
+  valor_anterior: string | null;
+  valor_nuevo: string | null;
+};
+
+export type Estadisticas = {
+  dias: number;
+  qr: number;
+  web: number;
+  total: number;
+  fichas_publicadas: number;
+  mas_vistas: {
+    codigo: string;
+    nombre_comun: string;
+    nombre_cientifico: string;
+    qr: number;
+    web: number;
+    total: number;
+  }[];
+  por_dia: { dia: string; qr: number; web: number }[];
+};
+
+export type Servicio = { nombre: string; ok: boolean; detalle: string };

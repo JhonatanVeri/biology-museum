@@ -1,0 +1,17 @@
+import Image from "next/image";
+import Link from "next/link";
+
+/** Escudo y nombre. El escudo va siempre sobre fondo claro, sin efectos ni recortes. */
+export function Marca({ destino = "/" }: { destino?: string }) {
+  return (
+    <Link href={destino} className="flex items-center gap-3">
+      <Image src="/escudo.png" alt="Universidad de Pamplona" width={37} height={48} priority />
+      <span className="leading-tight">
+        <span className="block text-base font-bold text-azul">Museo de Biología</span>
+        <span className="block text-xs text-tenue">
+          Universidad de <b>Pamplona</b>
+        </span>
+      </span>
+    </Link>
+  );
+}

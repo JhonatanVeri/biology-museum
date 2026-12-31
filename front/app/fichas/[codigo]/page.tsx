@@ -1,0 +1,77 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { Galeria } from "@/components/Galeria";
+import { MarcoPublico } from "@/components/MarcoPublico";
+import { RegistrarVisita } from "@/components/RegistrarVisita";
+import { api, ErrorApi } from "@/lib/api";
+import { fecha } from "@/lib/fechas";
+import type { FichaPublica } from "@/lib/tipos";
+
+const buscarFicha = cache(async (codigo: string) => {
+  try {
+    return await api<FichaPublica>(`/publico/fichas/${encodeURIComponent(codigo)}`);
+  } catch (e) {
+    if (e instanceof ErrorApi && e.estado === 404) notFound();
+    throw e;
+  }
+});
+
+type Props = PageProps<"/fichas/[codigo]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const f = await buscarFicha((await params).codigo);
+  return { title: f.nombre_comun, description: `${f.nombre_cientifico}. ${f.categoria}.` };
+}
+
+export default async function Ficha({ params, searchParams }: Props) {
+  const f = await buscarFicha((await params).codigo);
+  const origen = (await searchParams).o === "qr" ? "qr" : "web";
+  const datos = [
+    ["Categoría", f.categoria],
+    ["Especie", f.especie_nombre],
+    ["Medidas", f.medidas],
+    ["Estado de conservación", f.estado_conservacion],
+    ["Área de distribución", f.area_distribucion],
+    ["Autor", f.autor],
+  ].filter(([, valor]) => valor);
+
+  return (
+    <MarcoPublico>
+      <RegistrarVisita codigo={f.codigo} origen={origen} />
+      <article className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-azul hover:underline"
+        >
+          <ArrowLeft size={16} aria-hidden /> Todas las especies
+        </Link>
+        <div className="mt-2 grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <Galeria imagenes={f.imagenes} nombre={f.nombre_comun} />
+          <div className="tarjeta overflow-hidden">
+            <header className="border-l-8 border-rojo p-5 sm:p-7">
+              <h1 className="text-3xl font-bold leading-tight text-azul">{f.nombre_comun}</h1>
+              <p className="mt-1 text-lg italic text-tenue">{f.nombre_cientifico}</p>
+            </header>
+            <dl className="border-t border-borde px-5 sm:px-7">
+              {datos.map(([nombre, valor]) => (
+                <div
+                  key={nombre}
+                  className="grid gap-1 border-b border-borde py-4 last:border-0 sm:grid-cols-[11rem_1fr]"
+                >
+                  <dt className="text-sm font-semibold text-biologia">{nombre}</dt>
+                  <dd className="whitespace-pre-line">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="bg-fondo px-5 py-3 text-xs text-tenue sm:px-7">
+              Ficha {f.codigo}, versión {f.version}. Actualizada el {fecha(f.actualizada_en)}.
+            </p>
+          </div>
+        </div>
+      </article>
+    </MarcoPublico>
+  );
+}
