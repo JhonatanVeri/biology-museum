@@ -37,42 +37,45 @@ async function archivoPng(svg: string): Promise<Blob> {
   }
 }
 
+type Tarjeta = { codigo: string; nombre: string; direccion: string; svg: string };
+
+export function TarjetaQR({ codigo, nombre, direccion, svg }: Tarjeta) {
+  const bajar = useMutation({
+    mutationFn: async (formato: "png" | "svg") =>
+      guardarArchivo(
+        formato === "png" ? await archivoPng(svg) : archivoSvg(svg),
+        `qr-${codigo}.${formato}`,
+      ),
+  });
+  return (
+    <section className="tarjeta grid gap-3 p-4">
+      <h2 className="font-bold">Código QR</h2>
+      <Falla error={bajar.error} />
+      <QR etiqueta={{ nombre_comun: nombre, svg }} className="mx-auto w-44" />
+      <AvisoLocal direccion={direccion} />
+      <div className="grid grid-cols-2 gap-2">
+        {(["png", "svg"] as const).map((formato) => (
+          <button
+            key={formato}
+            className="boton boton-claro"
+            aria-label={`Descargar QR en ${formato.toUpperCase()}`}
+            onClick={() => bajar.mutate(formato)}
+          >
+            <Download size={16} aria-hidden /> {formato.toUpperCase()}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function DescargarQR({ codigo }: { codigo: string }) {
   const llamar = useApi();
   const { data, error } = useQuery({
     queryKey: ["etiquetas", codigo],
     queryFn: () => llamar<EtiquetaQR[]>(`/fichas/etiquetas?codigo=${codigo}`),
   });
-  const bajar = useMutation({
-    mutationFn: async ({ svg, formato }: { svg: string; formato: "png" | "svg" }) =>
-      guardarArchivo(
-        formato === "png" ? await archivoPng(svg) : archivoSvg(svg),
-        `qr-${codigo}.${formato}`,
-      ),
-  });
   const etiqueta = data?.[0];
-  return (
-    <section className="tarjeta grid gap-3 p-4">
-      <h2 className="font-bold">Código QR</h2>
-      <Falla error={error ?? bajar.error} />
-      {etiqueta && (
-        <>
-          <QR etiqueta={etiqueta} className="mx-auto w-44" />
-          <AvisoLocal direccion={etiqueta.direccion} />
-          <div className="grid grid-cols-2 gap-2">
-            {(["png", "svg"] as const).map((formato) => (
-              <button
-                key={formato}
-                className="boton boton-claro"
-                aria-label={`Descargar QR en ${formato.toUpperCase()}`}
-                onClick={() => bajar.mutate({ svg: etiqueta.svg, formato })}
-              >
-                <Download size={16} aria-hidden /> {formato.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
+  if (!etiqueta) return <Falla error={error} />;
+  return <TarjetaQR {...etiqueta} nombre={etiqueta.nombre_comun} />;
 }

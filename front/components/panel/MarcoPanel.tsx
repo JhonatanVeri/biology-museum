@@ -2,7 +2,7 @@
 
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { Activity, BarChart3, BookOpen, Images, ScrollText, Users } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Images, Route, ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -15,6 +15,7 @@ import { CuentaContext, useApi } from "./sesion";
 /** El super admin ve lo técnico; los admins, las fichas y sus estadísticas. La API lo exige. */
 const SECCIONES: { ruta: string; nombre: string; icono: typeof Users; roles: Rol[] }[] = [
   { ruta: "/panel/fichas", nombre: "Fichas", icono: BookOpen, roles: ["admin"] },
+  { ruta: "/panel/recorridos", nombre: "Recorridos", icono: Route, roles: ["admin"] },
   { ruta: "/panel/estadisticas", nombre: "Estadísticas", icono: BarChart3, roles: ["admin"] },
   { ruta: "/panel/sistema", nombre: "Sistema", icono: Activity, roles: ["super_admin"] },
   { ruta: "/panel/usuarios", nombre: "Usuarios", icono: Users, roles: ["super_admin"] },

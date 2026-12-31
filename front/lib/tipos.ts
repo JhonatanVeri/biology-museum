@@ -61,6 +61,30 @@ export type ResultadoImportacion = {
 
 export type Pagina<T> = { total: number; fichas: T[] };
 
+export type Pregunta = {
+  pregunta: string;
+  opciones: string[];
+  correcta: number | null;
+  explicacion: string;
+};
+
+export type ParadaAdmin = Pregunta & {
+  especie_id: string;
+  nombre_comun: string;
+  visible: boolean;
+};
+
+export type RecorridoAdmin = {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  publicado: boolean;
+  direccion: string;
+  svg: string;
+  paradas: ParadaAdmin[];
+};
+
 export type Cuenta = {
   id: string;
   nombre: string;
@@ -106,6 +130,7 @@ export type Estadisticas = {
     total: number;
   }[];
   por_dia: { dia: string; qr: number; web: number }[];
+  recorridos: { nombre: string; empezaron: number; terminaron: number }[];
 };
 
 export type Servicio = { nombre: string; ok: boolean; detalle: string };

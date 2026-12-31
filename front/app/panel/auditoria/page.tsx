@@ -18,6 +18,7 @@ const ACCIONES: Record<string, string> = {
   revertir: "Volvió a una versión",
   imagen: "Cambió una foto",
   eliminar: "Envió a la papelera",
+  borrar: "Eliminó",
   restaurar: "Restauró",
   purgar: "Borró definitivamente",
 };

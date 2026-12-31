@@ -1,7 +1,9 @@
 import type { EtiquetaQR } from "@/lib/tipos";
 
 /** El SVG lo genera nuestra API a partir del código de la ficha, sin texto escrito por usuarios. */
-export function QR({ etiqueta, className }: { etiqueta: EtiquetaQR; className?: string }) {
+type Props = { etiqueta: Pick<EtiquetaQR, "nombre_comun" | "svg">; className?: string };
+
+export function QR({ etiqueta, className }: Props) {
   return (
     <div
       role="img"

@@ -122,6 +122,22 @@ function Tablero({ datos }: { datos: Estadisticas }) {
           </section>
         </>
       )}
+      {datos.recorridos.length > 0 && (
+        <section className="tarjeta p-5">
+          <h2 className="font-bold">Recorridos</h2>
+          <ul className="mt-3 divide-y divide-borde text-sm">
+            {datos.recorridos.map((r, n) => (
+              <li key={n} className="flex flex-wrap justify-between gap-2 py-3">
+                <b>{r.nombre}</b>
+                <span>
+                  {r.empezaron} {r.empezaron === 1 ? "inicio" : "inicios"}, {r.terminaron}{" "}
+                  {r.terminaron === 1 ? "completo" : "completos"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
