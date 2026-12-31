@@ -87,6 +87,18 @@ class EtiquetaQR(BaseModel):
     svg: str
 
 
+class FilaImportada(BaseModel):
+    fila: int
+    nombre: str
+    motivo: str
+
+
+class ResultadoImportacion(BaseModel):
+    listas: int
+    ejemplos: list[str]
+    problemas: list[FilaImportada]
+
+
 class PaginaAdmin(BaseModel):
     total: int
     fichas: list[FichaAdmin]

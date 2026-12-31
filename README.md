@@ -67,6 +67,13 @@ La API revisa los permisos en cada petición; ocultar un botón en el front no c
 - El código de la ficha no cambia nunca: es el que va en el QR impreso, que abre
   `/fichas/CODIGO?o=qr`. El `?o=qr` separa esas visitas de las de la web.
 
+## Cargar fichas desde Excel
+
+En Fichas > Datos se descarga la plantilla y se sube llena, con hasta 1000 especies por archivo. Primero
+se muestra qué filas sirven y cuáles tienen problemas; al confirmar, las buenas entran como borrador. Las
+especies que ya existen con el mismo nombre científico se omiten, así que volver a subir un archivo
+corregido no duplica nada. Las fotos se agregan después, ficha por ficha.
+
 ## Datos abiertos
 
 Desde Fichas > Datos se exporta un CSV con las fichas publicadas en [Darwin Core](https://dwc.tdwg.org/terms/),

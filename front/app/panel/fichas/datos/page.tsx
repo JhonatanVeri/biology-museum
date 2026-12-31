@@ -1,8 +1,9 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
 import { useAuth } from "@clerk/nextjs";
+import { useMutation } from "@tanstack/react-query";
 import { Download } from "lucide-react";
+import { Importar } from "@/components/panel/Importar";
 import { Falla, Titulo } from "@/components/panel/piezas";
 import { descargar } from "@/lib/descargas";
 
@@ -15,7 +16,8 @@ export default function Datos() {
     <div className="max-w-3xl">
       <Titulo>Datos</Titulo>
       <Falla error={bajar.error} />
-      <section className="tarjeta p-5">
+      <Importar plantilla={() => bajar.mutate("/fichas/plantilla")} />
+      <section className="tarjeta mt-5 p-5">
         <h2 className="font-bold">Exportar en Darwin Core</h2>
         <p className="mt-1 text-sm text-tenue">
           Un archivo CSV con las fichas publicadas y su clasificación, en el estándar que usan las

@@ -85,8 +85,12 @@ def _etiqueta(v: EspecieVersion) -> str:
     return f"{v.nombre_comun} (v{v.numero})"
 
 
+def nuevo_codigo() -> str:
+    return "".join(secrets.choice(LETRAS) for _ in range(8))
+
+
 def crear(db: Session, usuario: Usuario, datos: ContenidoFicha) -> Especie:
-    especie = Especie(codigo="".join(secrets.choice(LETRAS) for _ in range(8)))
+    especie = Especie(codigo=nuevo_codigo())
     version = EspecieVersion(
         numero=1, creada_por=usuario.id, modificada_por=usuario.id, **datos.model_dump()
     )

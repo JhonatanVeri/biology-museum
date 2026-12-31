@@ -19,14 +19,15 @@ export async function pedir(
   { metodo, cuerpo, token }: Opciones = {},
 ): Promise<Response> {
   const encabezados: Record<string, string> = {};
-  if (cuerpo !== undefined) encabezados["Content-Type"] = "application/json";
+  const archivo = cuerpo instanceof FormData;
+  if (cuerpo !== undefined && !archivo) encabezados["Content-Type"] = "application/json";
   if (token) encabezados.Authorization = `Bearer ${token}`;
   let respuesta: Response;
   try {
     respuesta = await fetch(`${BASE}/api/v1${ruta}`, {
       method: metodo ?? "GET",
       headers: encabezados,
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      body: cuerpo === undefined || archivo ? cuerpo : JSON.stringify(cuerpo),
       cache: "no-store",
     });
   } catch {
