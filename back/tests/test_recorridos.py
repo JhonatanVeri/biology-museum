@@ -50,7 +50,7 @@ def test_editar_y_auditar(ana, visitante, recorrido):
     nuevo = ana("PUT", ruta, json=cuerpo(recorrido, publicado=False, paradas=[parada]))
     assert (nuevo["paradas"][0]["opciones"], nuevo["paradas"][0]["correcta"]) == ([], None)
     cambios = {r["campo"]: r for r in ana("GET", "/auditoria")["registros"][:2]}
-    assert cambios["paradas"]["valor_anterior"] == "1 paradas, 1 con pregunta"
+    assert cambios["paradas"]["valor_anterior"] == "1 parada, 1 con pregunta"
     assert cambios["publicado"]["valor_nuevo"] == "False"
     visitante("GET", f"/publico/recorridos/{recorrido['codigo']}", 404)
     visitante(
