@@ -4,7 +4,7 @@ import { Marca } from "./Marca";
 export function MarcoPublico({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-t-4 border-t-rojo bg-white/90 shadow-sm backdrop-blur-md">
+      <header className="top-0 z-10 sm:sticky border-t-4 border-t-rojo bg-white/90 shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-3 sm:px-6">
           <Marca />
           <nav aria-label="Principal" className="-mx-2 flex text-sm font-semibold text-azul">
