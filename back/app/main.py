@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_config
-from app.routers import administracion, fichas, publico
+from app.routers import administracion, fichas, galeria, publico
 
 config = get_config()
 local = config.entorno == "desarrollo"
@@ -20,5 +20,5 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["Content-Disposition"],
 )
-for modulo in (publico, fichas, administracion):
+for modulo in (publico, fichas, galeria, administracion):
     app.include_router(modulo.router, prefix="/api/v1")

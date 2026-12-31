@@ -92,6 +92,20 @@ class ImagenNueva(BaseModel):
     url: str = Field(max_length=1000)
 
 
+class FotoIngresoNueva(BaseModel):
+    public_id: str = Field(max_length=255)
+    url: str = Field(max_length=1000)
+
+
+class FotoIngresoSalida(Salida):
+    id: uuid.UUID
+    url: str
+
+
+class OrdenFotos(BaseModel):
+    ids: list[uuid.UUID] = Field(max_length=100)
+
+
 class VisitaNueva(BaseModel):
     origen: Origen
 

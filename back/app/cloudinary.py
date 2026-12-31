@@ -34,9 +34,16 @@ def es_nuestra(public_id: str, url: str) -> bool:
 def borrar(public_id: str) -> bool:
     config = get_config()
     parametros = {"public_id": public_id, "timestamp": int(time.time())}
-    respuesta = httpx.post(
-        f"https://api.cloudinary.com/v1_1/{config.cloudinary_cloud_name}/image/destroy",
-        data={**parametros, "signature": firmar(parametros), "api_key": config.cloudinary_api_key},
-        timeout=10,
-    )
+    try:
+        respuesta = httpx.post(
+            f"https://api.cloudinary.com/v1_1/{config.cloudinary_cloud_name}/image/destroy",
+            data={
+                **parametros,
+                "signature": firmar(parametros),
+                "api_key": config.cloudinary_api_key,
+            },
+            timeout=10,
+        )
+    except httpx.HTTPError:
+        return False
     return respuesta.is_success and respuesta.json().get("result") in ("ok", "not found")
