@@ -70,6 +70,7 @@ export type RecorridoPublico = {
 };
 
 export type Version = Contenido & {
+  huella: string;
   numero: number;
   estado: Estado;
   creada_en: string;
@@ -114,6 +115,7 @@ export type ParadaAdmin = Pregunta & {
 };
 
 export type RecorridoAdmin = {
+  huella: string;
   id: string;
   codigo: string;
   nombre: string;

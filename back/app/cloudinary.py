@@ -1,4 +1,5 @@
 import hashlib
+import re
 import time
 
 import httpx
@@ -27,8 +28,11 @@ def permiso_de_subida() -> dict[str, object]:
 
 
 def es_nuestra(public_id: str, url: str) -> bool:
-    base = f"https://res.cloudinary.com/{get_config().cloudinary_cloud_name}/image/upload/"
-    return public_id.startswith(f"{CARPETA}/") and url.startswith(base) and public_id in url
+    """La URL debe ser exactamente la de ese archivo: con ella se muestra y con el id se borra."""
+    nube = re.escape(get_config().cloudinary_cloud_name)
+    base = rf"https://res\.cloudinary\.com/{nube}/image/upload/(?:v\d+/)?"
+    patron = rf"{base}{re.escape(public_id)}\.\w+"
+    return public_id.startswith(f"{CARPETA}/") and re.fullmatch(patron, url) is not None
 
 
 def borrar(public_id: str) -> bool:

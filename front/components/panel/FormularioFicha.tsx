@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import type { Contenido } from "@/lib/tipos";
 
 type Campo = {
@@ -9,14 +10,25 @@ type Campo = {
   largo?: true;
   max: number;
   ejemplo?: string;
+  lista?: "estados";
 };
+
+/** Categorías de la UICN, como sugerencia: el campo admite otro texto. */
+const ESTADOS = [
+  "Preocupación menor",
+  "Casi amenazada",
+  "Vulnerable",
+  "En peligro",
+  "En peligro crítico",
+  "Datos insuficientes",
+];
 
 const CAMPOS: Campo[] = [
   { nombre: "nombre_comun", rotulo: "Nombre común", obligatorio: true, max: 160 },
   { nombre: "nombre_cientifico", rotulo: "Nombre científico", obligatorio: true, max: 160 },
   { nombre: "categoria", rotulo: "Categoría", obligatorio: true, max: 80 },
   { nombre: "especie_nombre", rotulo: "Especie", obligatorio: true, max: 160 },
-  { nombre: "estado_conservacion", rotulo: "Estado de conservación", max: 80 },
+  { nombre: "estado_conservacion", rotulo: "Estado de conservación", max: 80, lista: "estados" },
   { nombre: "autor", rotulo: "Autor", max: 160 },
   { nombre: "medidas", rotulo: "Medidas", largo: true, max: 5000 },
   { nombre: "area_distribucion", rotulo: "Área de distribución", largo: true, max: 5000 },
@@ -48,20 +60,24 @@ const DIVULGACION: Campo[] = [
 ];
 
 type Props = {
-  inicial?: Contenido;
-  guardar: (datos: Contenido) => void;
+  inicial?: Contenido & { huella?: string };
+  /** Si devuelve la huella de lo guardado, el siguiente guardado parte de ella. */
+  guardar: (datos: Contenido, base?: string) => void | Promise<string | undefined>;
   guardando: boolean;
   boton: string;
   bloqueado?: boolean;
 };
 
 export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado }: Props) {
-  const dibujar = ({ nombre, rotulo, obligatorio, largo, max, ejemplo }: Campo) => {
+  // La de lo que se cargó en el formulario, no la de la última consulta
+  const base = useRef(inicial?.huella);
+  const dibujar = ({ nombre, rotulo, obligatorio, largo, max, ejemplo, lista }: Campo) => {
     const comunes = {
       name: nombre,
       defaultValue: inicial?.[nombre],
       maxLength: max,
       placeholder: ejemplo,
+      list: lista,
       required: obligatorio,
       className: "campo mt-1 font-normal disabled:bg-fondo",
     };
@@ -79,7 +95,13 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
       className="tarjeta p-5"
       onSubmit={(e) => {
         e.preventDefault();
-        guardar(Object.fromEntries(new FormData(e.currentTarget)) as Contenido);
+        const datos = Object.fromEntries(new FormData(e.currentTarget)) as Contenido;
+        Promise.resolve(guardar(datos, base.current)).then(
+          (huella) => {
+            if (huella) base.current = huella;
+          },
+          () => {}, // El error ya se muestra arriba del formulario
+        );
       }}
     >
       <fieldset disabled={bloqueado} className="grid gap-4 sm:grid-cols-2">
@@ -98,7 +120,8 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
           Ejemplar del museo
         </h3>
         <p className="mb-4 text-sm text-tenue">
-          El lugar de colecta no se publica si la especie está amenazada.
+          El lugar de colecta solo se publica si el estado de conservación es «Preocupación menor» o
+          «Casi amenazada».
         </p>
         <div className="grid gap-4 sm:grid-cols-2">{EJEMPLAR.map(dibujar)}</div>
       </fieldset>
@@ -112,6 +135,11 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
         </p>
         <div className="grid gap-4 sm:grid-cols-2">{DIVULGACION.map(dibujar)}</div>
       </fieldset>
+      <datalist id="estados">
+        {ESTADOS.map((e) => (
+          <option key={e} value={e} />
+        ))}
+      </datalist>
       {!bloqueado && (
         <button className="boton boton-rojo mt-5" disabled={guardando}>
           {guardando ? "Guardando…" : boton}

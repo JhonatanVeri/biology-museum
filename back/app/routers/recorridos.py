@@ -29,7 +29,7 @@ from app.schemas import (
     RecorridoPublico,
     RecorridoResumen,
 )
-from app.servicios import nuevo_codigo
+from app.servicios import exigir_sin_cambios, huella, nuevo_codigo
 
 router = APIRouter(tags=["recorridos"])
 
@@ -121,6 +121,16 @@ def registrar_evento(codigo: str, evento: EventoNuevo, db: DB) -> None:
     db.commit()
 
 
+def _editable(r: Recorrido) -> dict[str, object]:
+    """Lo que un admin puede cambiar de un recorrido."""
+    return {
+        "nombre": r.nombre,
+        "descripcion": r.descripcion,
+        "publicado": r.publicado,
+        "paradas": [(p.especie_id, _pregunta(p)) for p in r.paradas],
+    }
+
+
 def _admin(r: Recorrido) -> RecorridoAdmin:
     enlace = qr.direccion_recorrido(r.codigo)
     paradas = []
@@ -141,6 +151,7 @@ def _admin(r: Recorrido) -> RecorridoAdmin:
         nombre=r.nombre,
         descripcion=r.descripcion,
         publicado=r.publicado,
+        huella=huella(_editable(r)),
         direccion=enlace,
         svg=qr.svg(enlace),
         paradas=paradas,
@@ -214,10 +225,17 @@ def crear(datos: RecorridoNuevo, db: DB, admin: Admin) -> RecorridoAdmin:
 
 
 @router.put("/recorridos/{recorrido_id}")
-def editar(recorrido_id: uuid.UUID, datos: RecorridoNuevo, db: DB, admin: Admin) -> RecorridoAdmin:
+def editar(
+    recorrido_id: uuid.UUID,
+    datos: RecorridoNuevo,
+    db: DB,
+    admin: Admin,
+    base: str | None = None,
+) -> RecorridoAdmin:
     if db.get(Recorrido, recorrido_id, with_for_update=True) is None:
         raise HTTPException(404, "No se encontró el recorrido")
     recorrido = _leer(db, recorrido_id)
+    exigir_sin_cambios(base, _editable(recorrido))
     if cambios := _aplicar(db, recorrido, datos):
         registrar(db, admin, "recorrido", recorrido.id, recorrido.nombre, "editar", cambios)
     db.commit()

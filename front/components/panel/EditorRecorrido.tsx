@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FichaAdmin, Pagina, ParadaAdmin, RecorridoAdmin } from "@/lib/tipos";
 import { TarjetaQR } from "./DescargarQR";
 import { Falla, Titulo } from "./piezas";
@@ -40,15 +40,17 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? "");
   const [paradas, setParadas] = useState<ParadaAdmin[]>(inicial?.paradas ?? []);
   const [guardado, setGuardado] = useState(false);
+  const base = useRef(inicial?.huella);
 
   const guardar = useMutation({
     mutationFn: (publicado: boolean) => {
       const cuerpo = { nombre, descripcion, publicado, paradas: paradas.map(limpiar) };
       return inicial
-        ? llamar<RecorridoAdmin>(`/recorridos/${inicial.id}`, "PUT", cuerpo)
+        ? llamar<RecorridoAdmin>(`/recorridos/${inicial.id}?base=${base.current}`, "PUT", cuerpo)
         : llamar<RecorridoAdmin>("/recorridos", "POST", cuerpo);
     },
     onSuccess: (r) => {
+      base.current = r.huella;
       cache.setQueryData(["recorrido", r.id], r);
       cache.invalidateQueries({ queryKey: ["recorridos"] });
       cache.invalidateQueries({ queryKey: ["auditoria"] });

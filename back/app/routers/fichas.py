@@ -42,6 +42,7 @@ def _salida(e: Especie) -> FichaAdmin:
         versiones=[
             VersionSalida(
                 **servicios.contenido(v),
+                huella=servicios.huella(servicios.contenido(v)),
                 numero=v.numero,
                 estado=v.estado,
                 creada_en=v.creada_en,
@@ -194,9 +195,16 @@ def nueva_version(especie_id: uuid.UUID, db: DB, admin: Admin) -> FichaAdmin:
 
 @router.put("/{especie_id}/versiones/{numero}")
 def editar(
-    especie_id: uuid.UUID, numero: int, datos: ContenidoFicha, db: DB, admin: Admin
+    especie_id: uuid.UUID,
+    numero: int,
+    datos: ContenidoFicha,
+    db: DB,
+    admin: Admin,
+    base: str | None = None,
 ) -> FichaAdmin:
-    servicios.editar(db, admin, servicios.buscar_especie(db, especie_id), numero, datos)
+    """`base` es la huella de la versión que se abrió: si ya no coincide, no se pisa."""
+    especie = servicios.buscar_especie(db, especie_id)
+    servicios.editar(db, admin, especie, numero, datos, base)
     return _guardar(db, especie_id)
 
 

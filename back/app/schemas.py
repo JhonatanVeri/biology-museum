@@ -100,6 +100,7 @@ class PaginaPublica(BaseModel):
 
 
 class VersionSalida(ContenidoFicha):
+    huella: str
     numero: int
     estado: Estado
     creada_en: datetime
@@ -247,6 +248,7 @@ class ParadaAdmin(Pregunta):
 
 
 class RecorridoAdmin(BaseModel):
+    huella: str
     id: uuid.UUID
     codigo: str
     nombre: str

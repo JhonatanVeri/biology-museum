@@ -12,6 +12,7 @@ EJEMPLAR = {
     "fecha_colecta": "3/5/1998",
     "lugar_colecta": "Vereda El Escorial",
     "colector": "J. Pérez",
+    "estado_conservacion": "Preocupación menor",
 }
 
 
