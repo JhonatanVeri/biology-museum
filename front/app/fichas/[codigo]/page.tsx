@@ -63,7 +63,8 @@ export default async function Ficha({ params, searchParams }: Props) {
           <div className="tarjeta overflow-hidden">
             <header className="border-l-8 border-rojo p-5 sm:p-7">
               <h1 className="text-3xl font-bold leading-tight text-azul">{f.nombre_comun}</h1>
-              <p className="mt-1 text-lg italic text-tenue">{f.nombre_cientifico}</p>
+              <p className="mt-1 mb-4 text-lg italic text-tenue">{f.nombre_cientifico}</p>
+              <Escuchar textos={audio} />
             </header>
             <dl className="border-t border-borde px-5 sm:px-7">
               {datos.map(([nombre, valor]) => (
@@ -76,8 +77,7 @@ export default async function Ficha({ params, searchParams }: Props) {
                 </div>
               ))}
             </dl>
-            <div className="grid gap-2 border-t border-borde px-5 py-4 sm:px-7">
-              <Escuchar textos={audio} />
+            <div className="border-t border-borde px-5 py-4 sm:px-7">
               <Descargas ruta={`/publico/fichas/${f.codigo}`} formatos={["pdf", "imagen"]} />
             </div>
             <p className="bg-fondo px-5 py-3 text-xs text-tenue sm:px-7">
