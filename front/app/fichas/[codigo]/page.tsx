@@ -70,7 +70,7 @@ export default async function Ficha({ params, searchParams }: Props) {
       <article className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-azul hover:underline"
+          className="con-icono inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-azul hover:underline"
         >
           <ArrowLeft size={16} aria-hidden /> {t.todasLasEspecies}
         </Link>
