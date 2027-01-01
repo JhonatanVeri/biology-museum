@@ -1,5 +1,7 @@
+import os
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +26,21 @@ class Config(BaseSettings):
     vercel_git_commit_sha: str = ""
 
     dias_para_restaurar: int = 30
+
+    @model_validator(mode="after")
+    def completa_en_produccion(self):
+        """Sin esto, producción arrancaría en modo desarrollo sin que nadie lo note."""
+        if os.environ.get("VERCEL_ENV") != "production":
+            return self
+        exigidas = ("clerk_issuer", "clerk_secret_key", "cron_secret")
+        locales = ("database_url", "sitio_url", "origenes_permitidos")
+        mal = [c for c in exigidas if not getattr(self, c)]
+        mal += [c for c in locales if "localhost" in getattr(self, c)]
+        if self.entorno == "desarrollo":
+            mal.append("entorno")
+        if mal:
+            raise ValueError(f"Revisa las variables de producción: {', '.join(mal).upper()}")
+        return self
 
     @property
     def url_sqlalchemy(self) -> str:

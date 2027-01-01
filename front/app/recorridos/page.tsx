@@ -3,18 +3,19 @@ import Link from "next/link";
 import { Foto } from "@/components/Foto";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { api } from "@/lib/api";
+import { enIdioma } from "@/lib/idioma";
 import { idiomaActual } from "@/lib/idioma-servidor";
 import type { RecorridoResumen } from "@/lib/tipos";
 
-export const metadata: Metadata = {
-  title: "Recorridos",
-  description: "Rutas por las especies del museo, con preguntas para poner a prueba lo que ves.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await idiomaActual();
+  return { title: t.recorridos, description: t.recorridosEntrada };
+}
 export const dynamic = "force-dynamic";
 
 export default async function Recorridos() {
   const recorridos = await api<RecorridoResumen[]>("/publico/recorridos");
-  const { t } = await idiomaActual();
+  const { idioma, t } = await idiomaActual();
   return (
     <MarcoPublico>
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
@@ -44,9 +45,11 @@ export default async function Recorridos() {
                       {r.paradas} {r.paradas === 1 ? t.parada : t.paradas}
                     </span>
                     <span className="mt-2 block text-lg font-bold text-azul group-hover:text-rojo">
-                      {r.nombre}
+                      {enIdioma(idioma, r.nombre, r.nombre_en)}
                     </span>
-                    <span className="mt-1 block text-sm text-tenue">{r.descripcion}</span>
+                    <span className="mt-1 block text-sm text-tenue">
+                      {enIdioma(idioma, r.descripcion, r.descripcion_en)}
+                    </span>
                   </span>
                 </Link>
               </li>

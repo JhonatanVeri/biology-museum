@@ -191,7 +191,9 @@ def importar(
                 )
             )
             db.add(especie)
-            registrar(db, usuario, "especie", especie.id, f"{datos.nombre_comun} (v1)", "importar")
+            cambios = {c: (None, v) for c, v in datos.model_dump().items() if v}
+            etiqueta = f"{datos.nombre_comun} (v1)"
+            registrar(db, usuario, "especie", especie.id, etiqueta, "importar", cambios)
         db.commit()
     return ResultadoImportacion(
         listas=len(listas), ejemplos=[d.nombre_comun for d in listas[:5]], problemas=problemas

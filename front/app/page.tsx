@@ -6,7 +6,7 @@ import { Portada } from "@/components/Portada";
 import { api } from "@/lib/api";
 import { enIdioma, traducirValor } from "@/lib/idioma";
 import { idiomaActual } from "@/lib/idioma-servidor";
-import type { FichaPublica, Pagina } from "@/lib/tipos";
+import type { FichaResumen, Pagina } from "@/lib/tipos";
 
 const POR_PAGINA = 24;
 
@@ -37,7 +37,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/">) {
   const { idioma, t } = await idiomaActual();
   const [{ total, fichas }, categorias, fotos] = await Promise.all([
     // Las búsquedas no se guardan: cada texto distinto ocuparía su propia copia
-    api<Pagina<FichaPublica>>(`/publico/fichas?${p}`, { revalidar: filtros.buscar ? 0 : 60 }),
+    api<Pagina<FichaResumen>>(`/publico/fichas?${p}`, { revalidar: filtros.buscar ? 0 : 60 }),
     api<string[]>("/publico/categorias", { revalidar: 60 }),
     // Las fotos son un adorno: si fallan, el catálogo se ve igual
     api<string[]>("/publico/galeria", { revalidar: 60 }).catch(() => []),

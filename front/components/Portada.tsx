@@ -29,6 +29,7 @@ export function Portada({ fotos }: { fotos: string[] }) {
           src={fotos[n]}
           alt=""
           fill
+          crossOrigin="anonymous"
           sizes="100vw"
           preload={n === 0}
           className={`object-cover transition-opacity duration-1000 ${n === actual ? "" : "opacity-0"}`}

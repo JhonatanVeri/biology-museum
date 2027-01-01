@@ -13,7 +13,7 @@ export async function MarcoPublico({ children }: { children: React.ReactNode }) 
       <header className="vidrio-barra top-0 z-10 border-t-4 border-t-rojo sm:sticky">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 sm:px-6">
           <Marca />
-          <nav aria-label="Principal" className="-mx-2 flex text-sm font-semibold text-azul">
+          <nav aria-label={t.navegacion} className="-mx-2 flex text-sm font-semibold text-azul">
             <Link href="/" className="flex min-h-11 items-center px-2 hover:text-rojo">
               {t.especies}
             </Link>

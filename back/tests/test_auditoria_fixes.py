@@ -1,6 +1,12 @@
-import pytest
+import csv
+import io
 
-from app import cloudinary
+import pytest
+from pydantic import ValidationError
+
+from app import cloudinary, documentos, visitas
+from app.config import Config
+from app.models import Especie, EventoRecorrido, ahora
 from tests.conftest import FICHA, foto
 
 
@@ -54,6 +60,74 @@ def test_portada_y_fichas_no_comparten_archivo(cuentas, publicada):
     cuentas["sara"]("POST", "/galeria", 201, json={k: portada[k] for k in ("public_id", "url")})
     ruta = f"/fichas/{publicada['id']}/versiones/1/imagenes"
     cuentas["ana"]("PUT", ruta, 409, json=portada)
+
+
+def test_los_eventos_de_recorrido_tienen_limite(ana, visitante, publicada, db, monkeypatch):
+    monkeypatch.setattr(visitas, "POR_FICHA_POR_HORA", 3)
+    paradas = [{"especie_id": publicada["id"]}]
+    creado = ana(
+        "POST", "/recorridos", 201, json={"nombre": "R", "publicado": True, "paradas": paradas}
+    )
+    for _ in range(6):
+        ruta = f"/publico/recorridos/{creado['codigo']}/eventos"
+        visitante("POST", ruta, 204, json={"termino": True})
+    assert db.query(EventoRecorrido).count() == 3
+
+
+def test_las_descargas_publicas_tienen_limite(visitante, publicada, monkeypatch):
+    monkeypatch.setattr(visitas, "DESCARGAS_POR_HORA", 1)
+    monkeypatch.setattr(documentos, "_foto", lambda url: _jpg())
+    ruta = f"/publico/fichas/{publicada['codigo']}/descargas/pdf?idioma=en"
+    assert "s-maxage" in visitante.pedir("GET", ruta).headers["Cache-Control"]
+    visitante.pedir("GET", ruta, 429)
+
+
+def test_direcciones_invalidas_no_dan_500(visitante):
+    visitante.pedir("GET", "/publico/fichas?buscar=a%00b", 400)
+    visitante.pedir("GET", "/publico/fichas/a%00b", 400)
+    visitante.pedir("GET", "/publico/fichas?pagina=10000000000000000000", 422)
+
+
+def test_el_csv_no_lleva_formulas(ana, publicada):
+    ruta = f"/fichas/{publicada['id']}/versiones/1"
+    ana("PUT", ruta, json=FICHA | {"colector": "=1+1"})
+    r = ana.pedir("GET", "/fichas/darwin-core")
+    (fila,) = csv.DictReader(io.StringIO(r.content.decode("utf-8-sig")))
+    assert fila["recordedBy"] == "'=1+1"
+
+
+def test_la_categoria_no_se_duplica_por_mayusculas(ana):
+    assert (
+        ana("POST", "/fichas", 201, json=FICHA | {"categoria": "aves"})["versiones"][0]["categoria"]
+        == "Aves"
+    )
+
+
+def test_produccion_exige_variables(monkeypatch):
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    with pytest.raises(ValidationError, match="ENTORNO"):
+        Config(entorno="desarrollo")
+
+
+def test_la_purga_sigue_aunque_una_falle(ana, visitante, publicada, db, monkeypatch):
+    otra = ana("POST", "/fichas", 201, json=FICHA)
+    for ficha in (publicada, otra):
+        ana("DELETE", f"/fichas/{ficha['id']}", 204)
+    for especie in db.query(Especie):
+        especie.eliminada_en = ahora().replace(year=2000)
+    db.commit()
+    monkeypatch.setattr(cloudinary, "borrar", lambda _: False)
+    cabeceras = {"Authorization": "Bearer cron"}
+    r = visitante("GET", "/tareas/purgar", headers=cabeceras)
+    assert r == {"borradas": 1, "pendientes": 1}
+
+
+def _jpg() -> bytes:
+    from PIL import Image
+
+    salida = io.BytesIO()
+    Image.new("RGB", (40, 30), "green").save(salida, "JPEG")
+    return salida.getvalue()
 
 
 def _publicar(ana, **datos):

@@ -6,7 +6,7 @@ import { useIdioma } from "./Idioma";
 const BASE = "https://tile.gbif.org/4326/omt/0";
 const CAPA = "https://api.gbif.org/v2/map/occurrence/density/0";
 
-type Estado = "sin-pedir" | "cargando" | "sin-datos" | { clave: number };
+type Estado = "sin-pedir" | "cargando" | "sin-datos" | "error" | { clave: number };
 
 /** Dónde se ha registrado la especie según GBIF. No se pide nada hasta que alguien lo abre. */
 export function MapaDistribucion({ nombre }: { nombre: string }) {
@@ -14,17 +14,18 @@ export function MapaDistribucion({ nombre }: { nombre: string }) {
   const { t } = useIdioma();
 
   async function cargar() {
-    if (estado !== "sin-pedir") return;
+    if (estado !== "sin-pedir" && estado !== "error") return;
     setEstado("cargando");
     try {
       const r = await fetch(
         `https://api.gbif.org/v1/species/match?name=${encodeURIComponent(nombre)}`,
       );
+      if (!r.ok) throw new Error();
       const especie = await r.json();
       // Una coincidencia parecida mostraría el mapa de otra especie
       setEstado(especie.matchType === "EXACT" ? { clave: especie.usageKey } : "sin-datos");
     } catch {
-      setEstado("sin-datos");
+      setEstado("error");
     }
   }
 
@@ -37,6 +38,14 @@ export function MapaDistribucion({ nombre }: { nombre: string }) {
         {estado === "cargando" && <p className="text-tenue">{t.cargandoMapa}</p>}
         {estado === "sin-datos" && (
           <p className="text-tenue">{t.sinMapa}</p>
+        )}
+        {estado === "error" && (
+          <p className="text-tenue">
+            {t.mapaError}{" "}
+            <button className="font-semibold text-azul underline" onClick={cargar}>
+              {t.reintentar}
+            </button>
+          </p>
         )}
         {typeof estado === "object" && (
           <figure>

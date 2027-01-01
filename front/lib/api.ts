@@ -19,6 +19,20 @@ type Opciones = {
   revalidar?: number;
 };
 
+type Problema = { loc?: (string | number)[]; msg?: string };
+
+/** La API responde con un texto o, si un campo no es válido, con la lista de problemas. */
+export function mensajeDeError(estado: number, detalle: unknown): string {
+  if (typeof detalle === "string") return detalle;
+  if (estado !== 422) return "Algo falló en el servidor. Intenta de nuevo.";
+  const campos = (Array.isArray(detalle) ? (detalle as Problema[]) : []).map((p) => {
+    const campo = String(p.loc?.findLast((x) => typeof x === "string") ?? "").replaceAll("_", " ");
+    const motivo = p.msg?.startsWith("Value error, ") ? p.msg.slice(13) : "no es válido";
+    return `${campo}: ${motivo}`;
+  });
+  return campos.length ? `Revisa ${campos.join(". ")}` : "Revisa los campos: hay datos inválidos.";
+}
+
 /** Hace la petición y convierte cualquier falla en un mensaje para mostrar. */
 export async function pedir(
   ruta: string,
@@ -42,13 +56,7 @@ export async function pedir(
   if (!respuesta.ok) {
     const datos = await respuesta.json().catch(() => null);
     const detalle = datos?.detail;
-    const mensaje =
-      typeof detalle === "string"
-        ? detalle
-        : respuesta.status === 422
-          ? "Revisa los campos: hay datos inválidos."
-          : "Algo falló en el servidor. Intenta de nuevo.";
-    throw new ErrorApi(respuesta.status, mensaje);
+    throw new ErrorApi(respuesta.status, mensajeDeError(respuesta.status, detalle));
   }
   return respuesta;
 }

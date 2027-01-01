@@ -25,4 +25,6 @@ def test_se_busca_tambien_por_el_nombre_en_ingles(ana, visitante, publicada):
     ficha = FICHA | {"nombre_comun_en": "Andean condor", "resumen_sencillo": "Un ave muy grande."}
     ana("PUT", f"/fichas/{publicada['id']}/versiones/1", json=ficha)
     (hallada,) = visitante("GET", "/publico/fichas", params={"buscar": "andean"})["fichas"]
-    assert hallada["resumen_sencillo"] == "Un ave muy grande."
+    assert hallada["nombre_comun_en"] == "Andean condor"
+    ficha = visitante("GET", f"/publico/fichas/{publicada['codigo']}")
+    assert ficha["resumen_sencillo"] == "Un ave muy grande."

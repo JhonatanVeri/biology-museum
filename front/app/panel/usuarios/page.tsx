@@ -56,9 +56,13 @@ export default function Usuarios() {
                     className="campo w-56"
                     value={u.rol ?? ""}
                     disabled={cambiar.isPending}
-                    onChange={(e) =>
-                      cambiar.mutate({ id: u.id, rol: (e.target.value || null) as Rol | null })
-                    }
+                    onChange={(e) => {
+                      const rol = (e.target.value || null) as Rol | null;
+                      const elegido = e.target.selectedOptions[0].text;
+                      if (confirm(`¿Cambiar el rol de ${u.nombre} a «${elegido}»?`)) {
+                        cambiar.mutate({ id: u.id, rol });
+                      }
+                    }}
                   >
                     <option value="">Sin rol</option>
                     <option value="admin">Administrador</option>

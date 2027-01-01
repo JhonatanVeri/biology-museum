@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { FichaAdmin, Pagina, ParadaAdmin, RecorridoAdmin } from "@/lib/tipos";
+import { useAvisoSalida } from "./aviso";
 import { TarjetaQR } from "./DescargarQR";
 import { Falla, Titulo } from "./piezas";
 import { useApi } from "./sesion";
@@ -29,6 +30,9 @@ function limpiar(p: ParadaAdmin) {
     opciones: llenas.map((o) => o.texto),
     correcta: correcta < 0 ? null : correcta,
     explicacion: p.explicacion,
+    pregunta_en: p.pregunta_en,
+    opciones_en: llenas.map((o) => p.opciones_en[o.n] ?? ""),
+    explicacion_en: p.explicacion_en,
   };
 }
 
@@ -38,13 +42,28 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
   const router = useRouter();
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? "");
+  const [nombreEn, setNombreEn] = useState(inicial?.nombre_en ?? "");
+  const [descripcionEn, setDescripcionEn] = useState(inicial?.descripcion_en ?? "");
   const [paradas, setParadas] = useState<ParadaAdmin[]>(inicial?.paradas ?? []);
   const [guardado, setGuardado] = useState(false);
   const base = useRef(inicial?.huella);
+  const [sucio, setSucio] = useState(false);
+  useAvisoSalida(sucio);
+  const tocar = () => {
+    setGuardado(false);
+    setSucio(true);
+  };
 
   const guardar = useMutation({
     mutationFn: (publicado: boolean) => {
-      const cuerpo = { nombre, descripcion, publicado, paradas: paradas.map(limpiar) };
+      const cuerpo = {
+        nombre,
+        descripcion,
+        nombre_en: nombreEn,
+        descripcion_en: descripcionEn,
+        publicado,
+        paradas: paradas.map(limpiar),
+      };
       return inicial
         ? llamar<RecorridoAdmin>(`/recorridos/${inicial.id}?base=${base.current}`, "PUT", cuerpo)
         : llamar<RecorridoAdmin>("/recorridos", "POST", cuerpo);
@@ -55,6 +74,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
       cache.invalidateQueries({ queryKey: ["recorridos"] });
       cache.invalidateQueries({ queryKey: ["auditoria"] });
       setGuardado(true);
+      setSucio(false);
       if (!inicial) router.replace(`/panel/recorridos/${r.id}`);
     },
   });
@@ -68,7 +88,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
 
   const cambiar = (nuevas: ParadaAdmin[]) => {
     setParadas(nuevas);
-    setGuardado(false);
+    tocar();
   };
   const editar = (n: number, cambio: Partial<ParadaAdmin>) =>
     cambiar(paradas.map((p, i) => (i === n ? { ...p, ...cambio } : p)));
@@ -110,7 +130,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                 value={nombre}
                 onChange={(e) => {
                   setNombre(e.target.value);
-                  setGuardado(false);
+                  tocar();
                 }}
               />
             </label>
@@ -123,7 +143,32 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                 value={descripcion}
                 onChange={(e) => {
                   setDescripcion(e.target.value);
-                  setGuardado(false);
+                  tocar();
+                }}
+              />
+            </label>
+            <label className="text-sm font-semibold">
+              Nombre en inglés <span className="font-normal text-tenue">(opcional)</span>
+              <input
+                className="campo mt-1 font-normal"
+                maxLength={120}
+                value={nombreEn}
+                onChange={(e) => {
+                  setNombreEn(e.target.value);
+                  tocar();
+                }}
+              />
+            </label>
+            <label className="text-sm font-semibold">
+              Descripción en inglés <span className="font-normal text-tenue">(opcional)</span>
+              <textarea
+                rows={2}
+                className="campo mt-1 font-normal"
+                maxLength={500}
+                value={descripcionEn}
+                onChange={(e) => {
+                  setDescripcionEn(e.target.value);
+                  tocar();
                 }}
               />
             </label>
@@ -182,6 +227,9 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                     opciones: ["", ""],
                     correcta: null,
                     explicacion: "",
+                    pregunta_en: "",
+                    opciones_en: [],
+                    explicacion_en: "",
                   },
                 ])
               }
@@ -291,6 +339,49 @@ function Pregunta({ parada: p, cambiar }: PropsPregunta) {
               onChange={(e) => cambiar({ explicacion: e.target.value })}
             />
           </label>
+          <details className="rounded-lg border border-borde p-3">
+            <summary className="cursor-pointer text-sm font-semibold">
+              En inglés <span className="font-normal text-tenue">(lo vacío sale en español)</span>
+            </summary>
+            <div className="mt-3 grid gap-2">
+              <input
+                aria-label="Pregunta en inglés"
+                placeholder="Pregunta"
+                className="campo"
+                maxLength={500}
+                value={p.pregunta_en}
+                onChange={(e) => cambiar({ pregunta_en: e.target.value })}
+              />
+              {opciones.map(
+                (texto, n) =>
+                  texto.trim() && (
+                    <input
+                      key={n}
+                      aria-label={`Opción ${n + 1} en inglés`}
+                      placeholder={texto}
+                      className="campo"
+                      maxLength={160}
+                      value={p.opciones_en[n] ?? ""}
+                      onChange={(e) =>
+                        cambiar({
+                          opciones_en: opciones.map((_, i) =>
+                            i === n ? e.target.value : (p.opciones_en[i] ?? ""),
+                          ),
+                        })
+                      }
+                    />
+                  ),
+              )}
+              <input
+                aria-label="Explicación en inglés"
+                placeholder="Explicación"
+                className="campo"
+                maxLength={500}
+                value={p.explicacion_en}
+                onChange={(e) => cambiar({ explicacion_en: e.target.value })}
+              />
+            </div>
+          </details>
           {falta && <p className="text-sm text-rojo">{falta}</p>}
         </>
       )}

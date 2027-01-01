@@ -228,6 +228,8 @@ class Recorrido(Base):
     codigo: Mapped[str] = mapped_column(String(12), unique=True)
     nombre: Mapped[str] = mapped_column(String(120))
     descripcion: Mapped[str] = mapped_column(Text, default="")
+    nombre_en: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    descripcion_en: Mapped[str] = mapped_column(Text, default="", server_default="")
     publicado: Mapped[bool] = mapped_column(default=False)
     creado_en: Mapped[datetime] = mapped_column(FECHA, default=ahora)
 
@@ -251,6 +253,9 @@ class Parada(Base):
     opciones: Mapped[list[str]] = mapped_column(JSON, default=list)
     correcta: Mapped[int | None]
     explicacion: Mapped[str] = mapped_column(Text, default="")
+    pregunta_en: Mapped[str] = mapped_column(Text, default="", server_default="")
+    opciones_en: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
+    explicacion_en: Mapped[str] = mapped_column(Text, default="", server_default="")
 
     especie: Mapped[Especie] = relationship()
 
@@ -265,7 +270,19 @@ class EventoRecorrido(Base):
         ForeignKey("recorridos.id", ondelete="CASCADE"), index=True
     )
     termino: Mapped[bool]
+    visitante: Mapped[str] = mapped_column(String(64), default="", server_default="")
     fecha: Mapped[datetime] = mapped_column(FECHA, default=ahora, index=True)
+
+
+class Descarga(Base):
+    """Descargas públicas recientes, solo para limitarlas. Se borran cada día."""
+
+    __tablename__ = "descargas"
+    __table_args__ = (Index("descargas_por_visitante", "visitante", "fecha"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    visitante: Mapped[str] = mapped_column(String(64))
+    fecha: Mapped[datetime] = mapped_column(FECHA, default=ahora)
 
 
 class Visita(Base):

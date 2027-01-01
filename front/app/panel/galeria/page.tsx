@@ -5,10 +5,9 @@ import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from "lucide-react";
 import { Foto } from "@/components/Foto";
 import { Cargando, Falla, Mensaje, Titulo } from "@/components/panel/piezas";
 import { useApi } from "@/components/panel/sesion";
+import { MAXIMO_FOTOS_PORTADA as MAXIMO } from "@/lib/museo";
 import { subirFoto } from "@/lib/subir";
 import type { FotoGaleria } from "@/lib/tipos";
-
-const MAXIMO = 12;
 
 export default function Galeria() {
   const llamar = useApi();

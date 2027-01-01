@@ -137,6 +137,10 @@ npm run lint && npm run tipos && npm run build
    URL del back en `NEXT_PUBLIC_API_URL`.
 4. **Migraciones:** en GitHub crea el secreto `DATABASE_URL_DIRECTA` y la variable `DESPLIEGUE=si`.
    Desde ahí, cada cambio en `main` actualiza la base.
+5. **Orden del despliegue:** para que el código nuevo no corra contra la base vieja, apaga en Vercel el
+   despliegue automático de `main` y guarda los *Deploy Hooks* de los dos proyectos en el secreto
+   `VERCEL_DEPLOY_HOOKS`, uno por línea. El CI los llama después de migrar.
+6. **Descargas:** añade en el firewall de Vercel un límite por IP para `/api/v1/publico/*`.
 
 En las vistas previas de los PR se ve el catálogo, pero el panel rechaza la sesión hasta que agregues
 la dirección de la vista previa a `ORIGENES_PERMITIDOS`.
