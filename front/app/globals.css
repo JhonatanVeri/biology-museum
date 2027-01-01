@@ -56,7 +56,57 @@
   }
 }
 
+/* Avance del menú del panel: 1 abierto, 0 contraído. Todo lo que se mueve sale de este valor */
+@property --abre {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @layer components {
+  /* Iconos con el grosor del trazo de la letra que acompañan (1,35 px en peso medio y
+     1,75 px en seminegrita a 14 px), y más suaves que ella para que se lea primero el texto */
+  .lucide {
+    stroke-width: 1.35px;
+  }
+  .lucide * {
+    vector-effect: non-scaling-stroke;
+  }
+  .boton .lucide,
+  .font-semibold .lucide,
+  .font-bold .lucide {
+    stroke-width: 1.75px;
+  }
+  .boton:not(.solo-icono) > .lucide,
+  .con-icono > .lucide {
+    opacity: 0.72;
+  }
+  /* Atenuado mientras tiene texto al lado; contraído el menú, el icono va solo y sube a pleno */
+  .menu-item > .lucide {
+    opacity: calc(1 - var(--abre) * 0.4);
+    transition: opacity 150ms;
+  }
+  .menu-item:hover > .lucide,
+  .menu-item[aria-current] > .lucide {
+    opacity: calc(1 - var(--abre) * 0.15);
+  }
+
+  @media (min-width: 64rem) {
+    .menu-panel {
+      grid-template-columns: calc(5rem + var(--abre) * 13rem) minmax(0, 1fr);
+      transition: --abre 240ms ease;
+    }
+    .menu-panel[data-abierto="false"] {
+      --abre: 0;
+    }
+    .menu-panel .menu-texto {
+      opacity: var(--abre);
+    }
+    .menu-flecha {
+      rotate: calc((1 - var(--abre)) * 180deg);
+    }
+  }
+
   /* Vidrio en tres capas: panel sobre el fondo, barra fija y etiqueta sobre una foto */
   .vidrio {
     background: rgb(255 255 255 / 0.74);

@@ -85,7 +85,7 @@ export default function Galeria() {
               <div className="flex items-center gap-2 p-3">
                 <b className="flex-1 text-sm">Foto {n + 1}</b>
                 <button
-                  className="boton boton-claro px-3"
+                  className="boton boton-claro solo-icono px-3"
                   aria-label={`Mover la foto ${n + 1} antes`}
                   disabled={ocupado || n === 0}
                   onClick={() => mover(n, n - 1)}
@@ -93,7 +93,7 @@ export default function Galeria() {
                   <ArrowLeft size={16} aria-hidden />
                 </button>
                 <button
-                  className="boton boton-claro px-3"
+                  className="boton boton-claro solo-icono px-3"
                   aria-label={`Mover la foto ${n + 1} después`}
                   disabled={ocupado || n === data.length - 1}
                   onClick={() => mover(n, n + 1)}
@@ -101,7 +101,7 @@ export default function Galeria() {
                   <ArrowRight size={16} aria-hidden />
                 </button>
                 <button
-                  className="boton boton-claro px-3 text-rojo"
+                  className="boton boton-claro solo-icono px-3 text-rojo"
                   aria-label={`Quitar la foto ${n + 1}`}
                   disabled={ocupado}
                   onClick={() => {

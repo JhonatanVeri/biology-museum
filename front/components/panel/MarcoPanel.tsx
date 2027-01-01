@@ -2,7 +2,16 @@
 
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { Activity, BarChart3, BookOpen, Images, Route, ScrollText, Users } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  ChevronsLeft,
+  Images,
+  Route,
+  ScrollText,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -59,9 +68,29 @@ function PorSesion({ children }: { children: React.ReactNode }) {
   );
 }
 
+const CLAVE_MENU = "menu-panel";
+
+function leerMenu(): boolean {
+  try {
+    return localStorage.getItem(CLAVE_MENU) !== "false";
+  } catch {
+    return true;
+  }
+}
+
 function Contenido({ children, userId }: { children: React.ReactNode; userId: string }) {
   const ruta = usePathname();
   const llamar = useApi();
+  // Solo se dibuja en el navegador, así que se puede leer lo guardado desde el primer momento
+  const [abierto, setAbierto] = useState(leerMenu);
+  const alternar = () => {
+    setAbierto(!abierto);
+    try {
+      localStorage.setItem(CLAVE_MENU, String(!abierto));
+    } catch {
+      // Sin almacenamiento, no se recuerda
+    }
+  };
   const { data: cuenta, error } = useQuery({
     queryKey: ["cuenta", userId],
     queryFn: () => llamar<Cuenta>("/cuenta/registro", "POST"),
@@ -91,8 +120,8 @@ function Contenido({ children, userId }: { children: React.ReactNode; userId: st
   const seccion = SECCIONES.find((s) => ruta.startsWith(s.ruta));
   return (
     <CuentaContext value={cuenta}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[18rem_1fr] print:block">
-        <aside className="print:hidden flex flex-col border-b border-borde bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+      <div className="menu-panel min-h-dvh lg:grid print:block" data-abierto={abierto}>
+        <aside className="print:hidden flex flex-col border-b border-borde bg-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overflow-x-hidden lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between border-t-4 border-rojo p-4">
             <Marca destino="/panel" />
             <span className="lg:hidden">
@@ -105,15 +134,26 @@ function Contenido({ children, userId }: { children: React.ReactNode; userId: st
                 key={destino}
                 href={destino}
                 aria-current={ruta.startsWith(destino) ? "page" : undefined}
-                className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-fondo aria-[current]:bg-azul aria-[current]:text-white"
+                title={abierto ? undefined : nombre}
+                className="menu-item flex min-h-11 shrink-0 whitespace-nowrap items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-fondo aria-[current]:bg-azul aria-[current]:text-white"
               >
-                <Icono size={18} aria-hidden /> {nombre}
+                <Icono size={18} className="shrink-0" aria-hidden />
+                <span className="menu-texto">{nombre}</span>
               </Link>
             ))}
           </nav>
-          <div className="mt-auto hidden items-center gap-3 border-t border-borde p-4 lg:flex">
+          <button
+            onClick={alternar}
+            aria-expanded={abierto}
+            title={abierto ? undefined : "Abrir menú"}
+            className="menu-item mx-3 mb-2 mt-auto hidden min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-tenue hover:bg-fondo lg:flex"
+          >
+            <ChevronsLeft size={18} className="menu-flecha shrink-0" aria-hidden />
+            <span className="menu-texto">{abierto ? "Contraer menú" : "Abrir menú"}</span>
+          </button>
+          <div className="hidden shrink-0 items-center gap-3 border-t border-borde p-4 lg:flex">
             <UserButton />
-            <span className="min-w-0 text-sm leading-tight">
+            <span className="menu-texto w-44 shrink-0 text-sm leading-tight">
               <span className="block truncate font-semibold">{cuenta.nombre}</span>
               <span className="text-xs text-tenue">
                 {rol === "admin" ? "Administrador" : "Super administrador"}

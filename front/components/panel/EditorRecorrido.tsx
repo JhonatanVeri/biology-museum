@@ -136,7 +136,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                     {n + 1}. {p.nombre_comun}
                   </h2>
                   <button
-                    className="boton boton-claro px-3"
+                    className="boton boton-claro solo-icono px-3"
                     aria-label={`Subir ${p.nombre_comun}`}
                     disabled={n === 0}
                     onClick={() => mover(n, n - 1)}
@@ -144,7 +144,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                     <ArrowUp size={16} aria-hidden />
                   </button>
                   <button
-                    className="boton boton-claro px-3"
+                    className="boton boton-claro solo-icono px-3"
                     aria-label={`Bajar ${p.nombre_comun}`}
                     disabled={n === paradas.length - 1}
                     onClick={() => mover(n, n + 1)}
@@ -152,7 +152,7 @@ export function EditorRecorrido({ inicial }: { inicial?: RecorridoAdmin }) {
                     <ArrowDown size={16} aria-hidden />
                   </button>
                   <button
-                    className="boton boton-claro px-3 text-rojo"
+                    className="boton boton-claro solo-icono px-3 text-rojo"
                     aria-label={`Quitar ${p.nombre_comun}`}
                     onClick={() => cambiar(paradas.filter((_, i) => i !== n))}
                   >

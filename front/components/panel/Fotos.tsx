@@ -70,7 +70,7 @@ export function Fotos({ ruta, version, alCambiar }: Props) {
                   </label>
                   {imagen && sePuedeQuitar(imagen) && (
                     <button
-                      className="boton boton-claro"
+                      className="boton boton-claro solo-icono"
                       aria-label={`Quitar foto: ${nombre}`}
                       disabled={ocupado}
                       onClick={() => quitar.mutate(orden)}
