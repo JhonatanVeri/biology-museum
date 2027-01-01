@@ -51,9 +51,17 @@ class Salida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+def _con_mayuscula(valor: str) -> str:
+    """«aves» y «Aves» son la misma categoría."""
+    return valor[:1].upper() + valor[1:]
+
+
 class ContenidoFicha(BaseModel):
     categoria: Annotated[
-        str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+        str,
+        Limpio,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=80),
+        AfterValidator(_con_mayuscula),
     ]
     especie_nombre: Obligatorio
     nombre_comun: Obligatorio
@@ -94,9 +102,21 @@ class FichaPublica(ContenidoFicha):
     imagenes: list[ImagenSalida]
 
 
+class FichaResumen(BaseModel):
+    """Lo que necesitan la portada y el mapa del sitio."""
+
+    codigo: str
+    nombre_comun: str
+    nombre_comun_en: str
+    nombre_cientifico: str
+    categoria: str
+    actualizada_en: datetime
+    imagenes: list[ImagenSalida]
+
+
 class PaginaPublica(BaseModel):
     total: int
-    fichas: list[FichaPublica]
+    fichas: list[FichaResumen]
 
 
 class VersionSalida(ContenidoFicha):
@@ -215,6 +235,10 @@ class Pregunta(BaseModel):
     opciones: list[Opcion] = Field(default=[], max_length=4)
     correcta: int | None = None
     explicacion: Texto = ""
+    # Vacíos se muestran en español; una opción en blanco, también
+    pregunta_en: Texto = ""
+    opciones_en: list[Corto] = Field(default=[], max_length=4)
+    explicacion_en: Texto = ""
 
 
 class ParadaNueva(Pregunta):
@@ -224,6 +248,7 @@ class ParadaNueva(Pregunta):
     def pregunta_completa(self) -> Self:
         if not self.pregunta:
             self.opciones, self.correcta, self.explicacion = [], None, ""
+            self.pregunta_en, self.opciones_en, self.explicacion_en = "", [], ""
         elif len(self.opciones) < 2:
             raise ValueError("Cada pregunta necesita al menos dos opciones")
         elif self.correcta is None or not 0 <= self.correcta < len(self.opciones):
@@ -236,6 +261,8 @@ class RecorridoNuevo(BaseModel):
         str, Limpio, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
     ]
     descripcion: Texto = ""
+    nombre_en: Annotated[str, Limpio, StringConstraints(strip_whitespace=True, max_length=120)] = ""
+    descripcion_en: Texto = ""
     publicado: bool = False
     paradas: list[ParadaNueva] = Field(default=[], max_length=30)
 
@@ -248,6 +275,8 @@ class ParadaAdmin(Pregunta):
 
 
 class RecorridoAdmin(BaseModel):
+    nombre_en: str
+    descripcion_en: str
     huella: str
     id: uuid.UUID
     codigo: str
@@ -270,6 +299,8 @@ class ParadaPublica(Pregunta):
 
 
 class RecorridoResumen(BaseModel):
+    nombre_en: str
+    descripcion_en: str
     codigo: str
     nombre: str
     descripcion: str
@@ -278,6 +309,8 @@ class RecorridoResumen(BaseModel):
 
 
 class RecorridoPublico(BaseModel):
+    nombre_en: str
+    descripcion_en: str
     codigo: str
     nombre: str
     descripcion: str

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { MarcoPublico } from "@/components/MarcoPublico";
 import { idiomaActual } from "@/lib/idioma-servidor";
 
-export const metadata: Metadata = {
-  title: "Glosario",
-  description: "Las palabras que aparecen en las fichas del museo, explicadas sin tecnicismos.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await idiomaActual();
+  return { title: t.glosario, description: t.glosarioResumen };
+}
 
 type Termino = { es: [string, string]; en: [string, string] };
 

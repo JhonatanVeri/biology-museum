@@ -2,11 +2,11 @@
 
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app import qr
+from app import qr, visitas
 from app.auditoria import registrar
 from app.auth import Admin
 from app.db import DB
@@ -42,6 +42,16 @@ CONSULTA = select(Recorrido).options(
 )
 
 
+# El público solo necesita la versión publicada, no todo el historial
+CONSULTA_PUBLICA = select(Recorrido).options(
+    selectinload(Recorrido.paradas)
+    .joinedload(Parada.especie)
+    .selectinload(Especie.versiones.and_(EspecieVersion.estado == Estado.PUBLICADA))
+    .selectinload(EspecieVersion.imagenes)
+    .joinedload(VersionImagen.imagen)
+)
+
+
 def _publicada(parada: Parada) -> EspecieVersion | None:
     if parada.especie.eliminada_en is not None:
         return None
@@ -62,6 +72,8 @@ def _publico(recorrido: Recorrido) -> RecorridoPublico:
         codigo=recorrido.codigo,
         nombre=recorrido.nombre,
         descripcion=recorrido.descripcion,
+        nombre_en=recorrido.nombre_en,
+        descripcion_en=recorrido.descripcion_en,
         paradas=[
             ParadaPublica(
                 **_pregunta(p),
@@ -81,12 +93,14 @@ def _publico(recorrido: Recorrido) -> RecorridoPublico:
 
 @router.get("/publico/recorridos")
 def listar_publicos(db: DB) -> list[RecorridoResumen]:
-    recorridos = db.scalars(CONSULTA.where(Recorrido.publicado).order_by(Recorrido.nombre))
+    recorridos = db.scalars(CONSULTA_PUBLICA.where(Recorrido.publicado).order_by(Recorrido.nombre))
     return [
         RecorridoResumen(
             codigo=r.codigo,
             nombre=r.nombre,
             descripcion=r.descripcion,
+            nombre_en=r.nombre_en,
+            descripcion_en=r.descripcion_en,
             paradas=len(r.paradas),
             imagen=next((p.imagen for p in r.paradas if p.imagen), None),
         )
@@ -96,7 +110,7 @@ def listar_publicos(db: DB) -> list[RecorridoResumen]:
 
 
 def _buscar_publico(db: DB, codigo: str) -> Recorrido:
-    recorrido = db.scalar(CONSULTA.where(Recorrido.publicado, Recorrido.codigo == codigo))
+    recorrido = db.scalar(CONSULTA_PUBLICA.where(Recorrido.publicado, Recorrido.codigo == codigo))
     if recorrido is None:
         raise HTTPException(404, "Este recorrido no existe o no está publicado")
     return recorrido
@@ -111,14 +125,19 @@ def detalle_publico(codigo: str, db: DB) -> RecorridoPublico:
 
 
 @router.post("/publico/recorridos/{codigo}/eventos", status_code=204)
-def registrar_evento(codigo: str, evento: EventoNuevo, db: DB) -> None:
+def registrar_evento(codigo: str, evento: EventoNuevo, peticion: Request, db: DB) -> None:
     recorrido_id = db.scalar(
         select(Recorrido.id).where(Recorrido.publicado, Recorrido.codigo == codigo)
     )
     if recorrido_id is None:
         raise HTTPException(404, "Este recorrido no existe o no está publicado")
-    db.add(EventoRecorrido(recorrido_id=recorrido_id, termino=evento.termino))
-    db.commit()
+    visitante = visitas.huella(peticion)
+    # Como en las visitas: pasado el límite se responde igual
+    if visitas.cabe_evento(db, visitante, recorrido_id):
+        db.add(
+            EventoRecorrido(recorrido_id=recorrido_id, termino=evento.termino, visitante=visitante)
+        )
+        db.commit()
 
 
 def _editable(r: Recorrido) -> dict[str, object]:
@@ -126,6 +145,8 @@ def _editable(r: Recorrido) -> dict[str, object]:
     return {
         "nombre": r.nombre,
         "descripcion": r.descripcion,
+        "nombre_en": r.nombre_en,
+        "descripcion_en": r.descripcion_en,
         "publicado": r.publicado,
         "paradas": [(p.especie_id, _pregunta(p)) for p in r.paradas],
     }
@@ -150,6 +171,8 @@ def _admin(r: Recorrido) -> RecorridoAdmin:
         codigo=r.codigo,
         nombre=r.nombre,
         descripcion=r.descripcion,
+        nombre_en=r.nombre_en,
+        descripcion_en=r.descripcion_en,
         publicado=r.publicado,
         huella=huella(_editable(r)),
         direccion=enlace,
@@ -175,10 +198,18 @@ def detalle(recorrido_id: uuid.UUID, db: DB, _: Admin) -> RecorridoAdmin:
     return _admin(_leer(db, recorrido_id))
 
 
-def _resumir(paradas: list) -> str:
-    """Lo que cuenta la auditoría de las paradas: cuántas son y cuántas preguntan."""
-    total, con_pregunta = len(paradas), sum(bool(p.pregunta) for p in paradas)
-    return f"{total} {'parada' if total == 1 else 'paradas'}, {con_pregunta} con pregunta"
+def _resumir(paradas: list, nombres: dict[uuid.UUID, str]) -> str:
+    """Lo que guarda la auditoría: cada parada con su pregunta y sus opciones."""
+    lineas = []
+    for n, p in enumerate(paradas, start=1):
+        linea = f"{n}. {nombres.get(p.especie_id, p.especie_id)}"
+        if p.pregunta:
+            opciones = [f"[{o}]" if i == p.correcta else o for i, o in enumerate(p.opciones)]
+            linea += f": {p.pregunta} ({' / '.join(opciones)}) {p.explicacion}".rstrip()
+            if p.pregunta_en:
+                linea += f" | {p.pregunta_en} ({' / '.join(p.opciones_en)}) {p.explicacion_en}"
+        lineas.append(linea)
+    return "\n".join(lineas) or "Sin paradas"
 
 
 def _aplicar(db: DB, recorrido: Recorrido, datos: RecorridoNuevo) -> dict[str, tuple]:
@@ -192,7 +223,7 @@ def _aplicar(db: DB, recorrido: Recorrido, datos: RecorridoNuevo) -> dict[str, t
         raise HTTPException(409, "Una de las fichas ya no existe. Recarga la página")
 
     cambios = {}
-    for campo in ("nombre", "descripcion", "publicado"):
+    for campo in ("nombre", "descripcion", "nombre_en", "descripcion_en", "publicado"):
         antes, nuevo = getattr(recorrido, campo), getattr(datos, campo)
         if antes != nuevo:
             cambios[campo] = (antes, nuevo)
@@ -200,7 +231,18 @@ def _aplicar(db: DB, recorrido: Recorrido, datos: RecorridoNuevo) -> dict[str, t
     anteriores = [(p.especie_id, _pregunta(p)) for p in recorrido.paradas]
     nuevas = [(p.especie_id, p.model_dump(exclude={"especie_id"})) for p in datos.paradas]
     if anteriores != nuevas:
-        cambios["paradas"] = (_resumir(recorrido.paradas), _resumir(datos.paradas))
+        usadas = {p.especie_id for p in recorrido.paradas} | set(ids)
+        nombres = dict(
+            db.execute(
+                select(EspecieVersion.especie_id, EspecieVersion.nombre_comun)
+                .where(EspecieVersion.especie_id.in_(usadas))
+                .order_by(EspecieVersion.numero)
+            ).all()
+        )
+        cambios["paradas"] = (
+            _resumir(recorrido.paradas, nombres),
+            _resumir(datos.paradas, nombres),
+        )
         recorrido.paradas.clear()
         # Las anteriores salen primero, porque las nuevas ocupan las mismas posiciones
         db.flush()

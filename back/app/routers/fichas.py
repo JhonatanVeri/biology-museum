@@ -74,7 +74,7 @@ def listar(
     buscar: Annotated[str, Query(max_length=100)] = "",
     estado: Estado | None = None,
     papelera: bool = False,
-    pagina: Annotated[int, Query(ge=1)] = 1,
+    pagina: Annotated[int, Query(ge=1, le=100_000)] = 1,
     por_pagina: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> PaginaAdmin:
     filtros = [Especie.eliminada_en.is_not(None) if papelera else Especie.eliminada_en.is_(None)]
@@ -125,8 +125,8 @@ def etiquetas(
             codigo=c,
             nombre_comun=comun,
             nombre_cientifico=cientifico,
-            direccion=qr.direccion(c),
-            svg=qr.svg(qr.direccion(c)),
+            direccion=(enlace := qr.direccion(c)),
+            svg=qr.svg(enlace),
         )
         for c, comun, cientifico in db.execute(consulta)
     ]

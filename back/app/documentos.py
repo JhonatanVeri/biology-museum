@@ -75,9 +75,12 @@ class Hoja:
     fotos: list[bytes]
     qr: bytes | None
     generada: str
+    idioma: str = "es"
 
     @property
     def pie(self) -> str:
+        if self.idioma == "en":
+            return f"Record {self.codigo}, version {self.version}. Generated on {self.generada}."
         return f"Ficha {self.codigo}, versión {self.version}. Generada el {self.generada}."
 
 
@@ -89,7 +92,25 @@ def _foto(url: str) -> bytes:
     return respuesta.content
 
 
-def preparar(version: EspecieVersion) -> Hoja:
+ROTULOS_EN = {
+    "Categoría": "Category",
+    "Especie": "Species",
+    "Clasificación": "Classification",
+    "Medidas": "Measurements",
+    "Estado de conservación": "Conservation status",
+    "Área de distribución": "Range",
+    "Autor": "Author",
+    "Ubicación en el museo": "In the museum",
+    "Número de catálogo": "Catalog number",
+    "Fecha de colecta": "Collection date",
+    "Lugar de colecta": "Collection locality",
+    "Colector": "Collector",
+    "En palabras sencillas": "In plain words",
+}
+
+
+def preparar(version: EspecieVersion, idioma: str = "es") -> Hoja:
+    ingles = idioma == "en"
     especie = version.especie
     try:
         with ThreadPoolExecutor(3) as hilos:
@@ -107,14 +128,18 @@ def preparar(version: EspecieVersion) -> Hoja:
         codigo_qr = salida.getvalue()
 
     datos = [
+        ("En palabras sencillas", (ingles and version.resumen_sencillo_en) or ""),
         ("Categoría", version.categoria),
         ("Especie", version.especie_nombre),
-        ("Clasificación", servicios.clasificacion(version)),
+        ("Clasificación", servicios.clasificacion(version, idioma)),
         ("Medidas", version.medidas),
         ("Estado de conservación", version.estado_conservacion),
-        ("Área de distribución", version.area_distribucion),
+        (
+            "Área de distribución",
+            (ingles and version.area_distribucion_en) or version.area_distribucion,
+        ),
         ("Autor", version.autor),
-        ("Ubicación en el museo", servicios.ubicacion(version)),
+        ("Ubicación en el museo", servicios.ubicacion(version, idioma)),
         ("Número de catálogo", version.numero_catalogo),
         ("Fecha de colecta", version.fecha_colecta),
         ("Lugar de colecta", servicios.lugar_publico(version)),
@@ -123,9 +148,10 @@ def preparar(version: EspecieVersion) -> Hoja:
     return Hoja(
         codigo=especie.codigo,
         version=version.numero,
-        comun=version.nombre_comun,
+        comun=(ingles and version.nombre_comun_en) or version.nombre_comun,
         cientifico=version.nombre_cientifico,
-        datos=[(n, v) for n, v in datos if v],
+        datos=[(ROTULOS_EN[n] if ingles else n, v) for n, v in datos if v],
+        idioma=idioma,
         fotos=fotos,
         qr=codigo_qr,
         generada=ahora().astimezone(ZoneInfo("America/Bogota")).strftime("%d/%m/%Y"),
@@ -165,7 +191,9 @@ def pdf(h: Hoja) -> bytes:
         lienzo.setFillColor(colors.HexColor(f"#{TENUE}"))
         lienzo.setFont("Montserrat-Regular", 8)
         lienzo.drawString(margen, 1.1 * cm, h.pie)
-        lienzo.drawRightString(ancho - margen, 1.1 * cm, f"Página {documento.page}")
+        lienzo.drawRightString(
+            ancho - margen, 1.1 * cm, f"{'Page' if h.idioma == 'en' else 'Página'} {documento.page}"
+        )
         lienzo.restoreState()
 
     def estilo(fuente: str, cuerpo: int, color: str = "1B2430") -> ParagraphStyle:
@@ -228,7 +256,11 @@ def pdf(h: Hoja) -> bytes:
 
     salida = io.BytesIO()
     documento = BaseDocTemplate(
-        salida, pagesize=letter, title=h.comun, author=f"{MUSEO}, {INSTITUCION}", lang="es-CO"
+        salida,
+        pagesize=letter,
+        title=h.comun,
+        author=f"{MUSEO}, {INSTITUCION}",
+        lang="en" if h.idioma == "en" else "es-CO",
     )
     area = Frame(margen, 1.8 * cm, util, alto - 4.8 * cm, leftPadding=0, rightPadding=0)
     documento.addPageTemplates(PageTemplate(frames=[area], onPage=marco))
@@ -407,11 +439,11 @@ def nombre_archivo(version: EspecieVersion, extension: str) -> str:
     return f"{nombre}-v{version.numero}.{extension}"
 
 
-def descargar(version: EspecieVersion, formato: Formato) -> Response:
+def descargar(version: EspecieVersion, formato: Formato, idioma: str = "es") -> Response:
     crear, extension, tipo = FORMATOS[formato]
     nombre = nombre_archivo(version, extension)
     return Response(
-        crear(preparar(version)),
+        crear(preparar(version, idioma)),
         media_type=tipo,
         headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
     )

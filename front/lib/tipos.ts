@@ -40,7 +40,20 @@ export type FichaPublica = Contenido & {
   imagenes: Imagen[];
 };
 
+export type FichaResumen = Pick<
+  FichaPublica,
+  | "codigo"
+  | "nombre_comun"
+  | "nombre_comun_en"
+  | "nombre_cientifico"
+  | "categoria"
+  | "actualizada_en"
+  | "imagenes"
+>;
+
 export type RecorridoResumen = {
+  nombre_en: string;
+  descripcion_en: string;
   codigo: string;
   nombre: string;
   descripcion: string;
@@ -49,6 +62,9 @@ export type RecorridoResumen = {
 };
 
 export type ParadaPublica = {
+  pregunta_en: string;
+  opciones_en: string[];
+  explicacion_en: string;
   nombre_comun_en: string;
   sala: string;
   vitrina: string;
@@ -63,6 +79,8 @@ export type ParadaPublica = {
 };
 
 export type RecorridoPublico = {
+  nombre_en: string;
+  descripcion_en: string;
   codigo: string;
   nombre: string;
   descripcion: string;
@@ -102,6 +120,9 @@ export type ResultadoImportacion = {
 export type Pagina<T> = { total: number; fichas: T[] };
 
 export type Pregunta = {
+  pregunta_en: string;
+  opciones_en: string[];
+  explicacion_en: string;
   pregunta: string;
   opciones: string[];
   correcta: number | null;
@@ -115,6 +136,8 @@ export type ParadaAdmin = Pregunta & {
 };
 
 export type RecorridoAdmin = {
+  nombre_en: string;
+  descripcion_en: string;
   huella: string;
   id: string;
   codigo: string;

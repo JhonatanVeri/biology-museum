@@ -12,6 +12,7 @@ import { Cargando, Etiqueta, Falla, Titulo } from "@/components/panel/piezas";
 import { DescargarQR } from "@/components/panel/DescargarQR";
 import { useApi } from "@/components/panel/sesion";
 import { fechaHora } from "@/lib/fechas";
+import { DIAS_PAPELERA } from "@/lib/museo";
 import type { Contenido, FichaAdmin } from "@/lib/tipos";
 
 export default function Ficha() {
@@ -145,7 +146,7 @@ export default function Ficha() {
               className="boton text-rojo hover:bg-[#fbeced]"
               disabled={ocupado}
               onClick={() => {
-                if (confirm("¿Enviar esta ficha a la papelera? Podrás restaurarla por 30 días.")) {
+                if (confirm(`¿Enviar esta ficha a la papelera? Podrás restaurarla por ${DIAS_PAPELERA} días.`)) {
                   eliminar.mutate();
                 }
               }}
@@ -159,6 +160,7 @@ export default function Ficha() {
               {ficha.versiones.map((v) => (
                 <li key={v.numero}>
                   <button
+                    data-sale={v === version ? undefined : true}
                     aria-current={v === version ? "true" : undefined}
                     onClick={() => {
                       setElegida(v.numero);

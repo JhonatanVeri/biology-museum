@@ -9,7 +9,7 @@ from sqlalchemy.orm import contains_eager, selectinload
 from app import documentos, visitas
 from app.db import DB
 from app.models import Especie, EspecieVersion, Estado, VersionImagen, Visita
-from app.schemas import FichaPublica, PaginaPublica, VisitaNueva
+from app.schemas import FichaPublica, FichaResumen, PaginaPublica, VisitaNueva
 from app.servicios import coincide, contenido, imagenes, lugar_publico
 
 router = APIRouter(prefix="/publico", tags=["público"])
@@ -22,6 +22,18 @@ def _salida(v: EspecieVersion) -> FichaPublica:
         **contenido(v) | {"lugar_colecta": lugar_publico(v)},
         codigo=v.especie.codigo,
         version=v.numero,
+        actualizada_en=v.modificada_en,
+        imagenes=imagenes(v),
+    )
+
+
+def _resumen(v: EspecieVersion) -> FichaResumen:
+    return FichaResumen(
+        codigo=v.especie.codigo,
+        nombre_comun=v.nombre_comun,
+        nombre_comun_en=v.nombre_comun_en,
+        nombre_cientifico=v.nombre_cientifico,
+        categoria=v.categoria,
         actualizada_en=v.modificada_en,
         imagenes=imagenes(v),
     )
@@ -56,7 +68,7 @@ def listar(
     db: DB,
     buscar: Annotated[str, Query(max_length=100)] = "",
     categoria: Annotated[str, Query(max_length=80)] = "",
-    pagina: Annotated[int, Query(ge=1)] = 1,
+    pagina: Annotated[int, Query(ge=1, le=100_000)] = 1,
     por_pagina: Annotated[int, Query(ge=1, le=60)] = 24,
 ) -> PaginaPublica:
     filtros = [*VISIBLE]
@@ -85,7 +97,7 @@ def listar(
         .offset((pagina - 1) * por_pagina)
         .limit(por_pagina)
     )
-    return PaginaPublica(total=total or 0, fichas=[_salida(v) for v in versiones])
+    return PaginaPublica(total=total or 0, fichas=[_resumen(v) for v in versiones])
 
 
 @router.get("/fichas/{codigo}")
@@ -94,8 +106,20 @@ def detalle(codigo: str, db: DB) -> FichaPublica:
 
 
 @router.get("/fichas/{codigo}/descargas/{formato}")
-def descargar(codigo: str, formato: Literal["pdf", "imagen"], db: DB) -> Response:
-    return documentos.descargar(_buscar(db, codigo), formato)
+def descargar(
+    codigo: str,
+    formato: Literal["pdf", "imagen"],
+    peticion: Request,
+    db: DB,
+    idioma: Literal["es", "en"] = "es",
+) -> Response:
+    version = _buscar(db, codigo)
+    if not visitas.anotar_descarga(db, visitas.huella(peticion)):
+        raise HTTPException(429, "Hay demasiadas descargas seguidas. Intenta en un rato")
+    respuesta = documentos.descargar(version, formato, idioma)
+    # La red de Vercel la reutiliza: la dirección que pide el sitio cambia con cada edición
+    respuesta.headers["Cache-Control"] = "public, max-age=0, s-maxage=600"
+    return respuesta
 
 
 @router.post("/fichas/{codigo}/visitas", status_code=204)

@@ -8,19 +8,26 @@ import { useIdioma } from "./Idioma";
 const NOMBRES = { pdf: "PDF", imagen: "Imagen", word: "Word", excel: "Excel" };
 export type Formato = keyof typeof NOMBRES;
 
-type Props = { ruta: string; formatos: Formato[]; token?: () => Promise<string | null> };
+type Props = {
+  ruta: string;
+  formatos: Formato[];
+  token?: () => Promise<string | null>;
+  /** Solo en el sitio público: cambia con cada edición, para no recibir una copia vieja. */
+  version?: string;
+};
 
-export function Descargas({ ruta, formatos, token }: Props) {
+export function Descargas({ ruta, formatos, token, version }: Props) {
   const [bajando, setBajando] = useState<Formato>();
   const [error, setError] = useState("");
-  const { t } = useIdioma();
+  const { idioma, t } = useIdioma();
   const nombre = (f: Formato) => (f === "imagen" ? t.imagen : NOMBRES[f]);
 
   async function bajar(formato: Formato) {
     setBajando(formato);
     setError("");
     try {
-      await descargar(`${ruta}/descargas/${formato}`, await token?.());
+      const consulta = version ? `?idioma=${idioma}&v=${encodeURIComponent(version)}` : "";
+      await descargar(`${ruta}/descargas/${formato}${consulta}`, await token?.());
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo descargar. Intenta de nuevo.");
     } finally {

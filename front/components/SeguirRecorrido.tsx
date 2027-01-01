@@ -34,6 +34,18 @@ function guardarAvance(codigo: string, avance: Avance | null) {
   }
 }
 
+/** Cada inicio y cada final cuentan una vez por pestaña, aunque se recargue o se repita. */
+function yaContado(codigo: string, termino: boolean): boolean {
+  const marca = `contado:${codigo}:${termino}`;
+  try {
+    if (sessionStorage.getItem(marca)) return true;
+    sessionStorage.setItem(marca, "1");
+  } catch {
+    // Sin almacenamiento se cuenta igual; el servidor tiene su propio límite
+  }
+  return false;
+}
+
 export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) {
   const { codigo, paradas } = recorrido;
   const [avance, setAvance] = useState<Avance | null>(null);
@@ -48,10 +60,11 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
     scrollTo({ top: 0 });
   }, [parada]);
 
-  const contar = (termino: boolean) =>
-    api(`/publico/recorridos/${codigo}/eventos`, { metodo: "POST", cuerpo: { termino } }).catch(
-      () => {},
-    );
+  const contar = (termino: boolean) => {
+    if (yaContado(codigo, termino)) return;
+    const ruta = `/publico/recorridos/${codigo}/eventos`;
+    api(ruta, { metodo: "POST", cuerpo: { termino } }).catch(() => {});
+  };
   const pasar = (nuevo: Avance) => {
     setAvance(nuevo);
     guardarAvance(codigo, nuevo);
@@ -88,9 +101,13 @@ export function SeguirRecorrido({ recorrido }: { recorrido: RecorridoPublico }) 
             <p className="text-sm font-semibold text-biologia">
               {t.recorridoDe} {paradas.length} {paradas.length === 1 ? t.parada : t.paradas}
             </p>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-azul">{recorrido.nombre}</h1>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-azul">
+              {enIdioma(idioma, recorrido.nombre, recorrido.nombre_en)}
+            </h1>
             {recorrido.descripcion && (
-              <p className="mt-4 whitespace-pre-line">{recorrido.descripcion}</p>
+              <p className="mt-4 whitespace-pre-line">
+                {enIdioma(idioma, recorrido.descripcion, recorrido.descripcion_en)}
+              </p>
             )}
             <button className="boton boton-rojo mt-6 w-full text-base" onClick={empezar}>
               {t.empezar} <ArrowRight size={18} aria-hidden />
@@ -203,11 +220,11 @@ type PropsTrivia = {
 
 function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
   const respondida = respuesta !== undefined;
-  const { t } = useIdioma();
+  const { idioma, t } = useIdioma();
   const acerto = respuesta === p.correcta;
   return (
     <div className="mt-6 border-t border-borde pt-6">
-      <h2 className="text-lg font-bold">{p.pregunta}</h2>
+      <h2 className="text-lg font-bold">{enIdioma(idioma, p.pregunta, p.pregunta_en)}</h2>
       <ul className="mt-4 grid gap-2">
         {p.opciones.map((opcion, n) => {
           const correcta = respondida && n === p.correcta;
@@ -225,7 +242,7 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
                       : "border-[#8c96a3] bg-white enabled:hover:border-azul enabled:hover:bg-fondo"
                 }`}
               >
-                {opcion}
+                {enIdioma(idioma, opcion, p.opciones_en[n] ?? "")}
                 {correcta && <Check size={18} className="shrink-0" aria-label={t.correcta} />}
                 {equivocada && <X size={18} className="shrink-0" aria-label={t.tuRespuesta} />}
               </button>
@@ -236,7 +253,8 @@ function Trivia({ parada: p, respuesta, responder }: PropsTrivia) {
       <p role="status" className="mt-4">
         {respondida && (
           <>
-            <b>{acerto ? t.acierto : t.fallo}</b> {p.explicacion}
+            <b>{acerto ? t.acierto : t.fallo}</b>{" "}
+            {enIdioma(idioma, p.explicacion, p.explicacion_en)}
           </>
         )}
       </p>

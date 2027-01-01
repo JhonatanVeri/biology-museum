@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorApi } from "@/lib/api";
 import type { Cuenta, Rol } from "@/lib/tipos";
 import { Marca } from "../Marca";
@@ -60,7 +60,23 @@ export function MarcoPanel({ children }: { children: React.ReactNode }) {
 /** Al cambiar de cuenta se monta de nuevo, sin datos de la anterior. */
 function PorSesion({ children }: { children: React.ReactNode }) {
   const { userId } = useAuth();
-  if (!userId) return <Cargando />;
+  const [lento, setLento] = useState(false);
+  useEffect(() => {
+    if (userId) return;
+    const reloj = setTimeout(() => setLento(true), 10_000);
+    return () => clearTimeout(reloj);
+  }, [userId]);
+  if (!userId) {
+    if (!lento) return <Cargando />;
+    return (
+      <main className="grid min-h-dvh place-content-center gap-4 p-6 text-center">
+        <p>El inicio de sesión no responde. Revisa tu conexión.</p>
+        <button className="boton boton-rojo" onClick={() => location.reload()}>
+          Recargar
+        </button>
+      </main>
+    );
+  }
   return (
     <Contenido key={userId} userId={userId}>
       {children}

@@ -15,6 +15,7 @@ import {
 } from "@/components/panel/piezas";
 import { useApi } from "@/components/panel/sesion";
 import { fecha } from "@/lib/fechas";
+import { DIAS_PAPELERA } from "@/lib/museo";
 import type { FichaAdmin, Pagina } from "@/lib/tipos";
 
 const POR_PAGINA = 20;
@@ -31,7 +32,7 @@ export default function Fichas() {
   if (papelera) p.set("papelera", "true");
   else if (vista) p.set("estado", vista);
 
-  const { data, error } = useQuery({
+  const { data, error, isPlaceholderData } = useQuery({
     queryKey: ["fichas", p.toString()],
     queryFn: () => llamar<Pagina<FichaAdmin>>(`/fichas?${p}`),
     placeholderData: keepPreviousData,
@@ -40,6 +41,9 @@ export default function Fichas() {
     mutationFn: (id: string) => llamar(`/fichas/${id}/restaurar`, "POST"),
     onSuccess: () => cache.invalidateQueries({ queryKey: ["fichas"] }),
   });
+
+  // Al restaurar o borrar lo último de una página, se vuelve a la anterior
+  if (data && !isPlaceholderData && data.fichas.length === 0 && pagina > 1) setPagina(pagina - 1);
 
   return (
     <>
@@ -91,7 +95,7 @@ export default function Fichas() {
       <Falla error={error ?? restaurar.error} />
       {papelera && (
         <p className="mb-4 text-sm text-tenue">
-          Las fichas eliminadas se borran para siempre a los 30 días.
+          Las fichas eliminadas se borran para siempre a los {DIAS_PAPELERA} días.
         </p>
       )}
       {!data ? (

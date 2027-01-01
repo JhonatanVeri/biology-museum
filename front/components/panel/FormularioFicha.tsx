@@ -1,7 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 import type { Contenido } from "@/lib/tipos";
+import { useAvisoSalida } from "./aviso";
+import { useApi } from "./sesion";
 
 type Campo = {
   nombre: keyof Contenido;
@@ -10,7 +13,7 @@ type Campo = {
   largo?: true;
   max: number;
   ejemplo?: string;
-  lista?: "estados";
+  lista?: "estados" | "categorias";
 };
 
 /** Categorías de la UICN, como sugerencia: el campo admite otro texto. */
@@ -26,7 +29,7 @@ const ESTADOS = [
 const CAMPOS: Campo[] = [
   { nombre: "nombre_comun", rotulo: "Nombre común", obligatorio: true, max: 160 },
   { nombre: "nombre_cientifico", rotulo: "Nombre científico", obligatorio: true, max: 160 },
-  { nombre: "categoria", rotulo: "Categoría", obligatorio: true, max: 80 },
+  { nombre: "categoria", rotulo: "Categoría", obligatorio: true, max: 80, lista: "categorias" },
   { nombre: "especie_nombre", rotulo: "Especie", obligatorio: true, max: 160 },
   { nombre: "estado_conservacion", rotulo: "Estado de conservación", max: 80, lista: "estados" },
   { nombre: "autor", rotulo: "Autor", max: 160 },
@@ -71,6 +74,13 @@ type Props = {
 export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado }: Props) {
   // La de lo que se cargó en el formulario, no la de la última consulta
   const base = useRef(inicial?.huella);
+  const [sucio, setSucio] = useState(false);
+  useAvisoSalida(sucio);
+  const llamar = useApi();
+  const { data: categorias = [] } = useQuery({
+    queryKey: ["categorias"],
+    queryFn: () => llamar<string[]>("/publico/categorias"),
+  });
   const dibujar = ({ nombre, rotulo, obligatorio, largo, max, ejemplo, lista }: Campo) => {
     const comunes = {
       name: nombre,
@@ -93,12 +103,14 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
   return (
     <form
       className="tarjeta p-5"
+      onInput={() => setSucio(true)}
       onSubmit={(e) => {
         e.preventDefault();
         const datos = Object.fromEntries(new FormData(e.currentTarget)) as Contenido;
         Promise.resolve(guardar(datos, base.current)).then(
           (huella) => {
             if (huella) base.current = huella;
+            setSucio(false);
           },
           () => {}, // El error ya se muestra arriba del formulario
         );
@@ -135,6 +147,11 @@ export function FormularioFicha({ inicial, guardar, guardando, boton, bloqueado 
         </p>
         <div className="grid gap-4 sm:grid-cols-2">{DIVULGACION.map(dibujar)}</div>
       </fieldset>
+      <datalist id="categorias">
+        {categorias.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
       <datalist id="estados">
         {ESTADOS.map((e) => (
           <option key={e} value={e} />

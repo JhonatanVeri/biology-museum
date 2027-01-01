@@ -56,7 +56,7 @@ export function Galeria({ imagenes, nombre }: { imagenes: Imagen[]; nombre: stri
         onClick={() => visor.current?.close()}
         className="m-auto h-dvh max-h-none w-dvw max-w-none bg-transparent backdrop:bg-black/85"
       >
-        <Image src={foto.url} alt={nombre} fill sizes="100vw" className="object-contain p-4" />
+        <Image src={foto.url} alt={nombre} fill crossOrigin="anonymous" sizes="100vw" className="object-contain p-4" />
         <button
           aria-label={t.cerrar}
           className="absolute right-4 top-4 grid size-12 place-items-center rounded-full bg-white text-tinta"

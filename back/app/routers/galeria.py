@@ -65,8 +65,13 @@ def ordenar(datos: OrdenFotos, db: DB, super_admin: SuperAdmin) -> list[FotoGale
     fotos = {f.id: f for f in _fotos(db)}
     if len(datos.ids) != len(fotos) or set(datos.ids) != set(fotos):
         raise HTTPException(409, "La galería cambió. Recarga la página e intenta de nuevo")
+    antes = " ".join(f.url for f in sorted(fotos.values(), key=lambda f: f.posicion))
     for posicion, foto_id in enumerate(datos.ids, start=1):
         fotos[foto_id].posicion = posicion
+    despues = " ".join(fotos[i].url for i in datos.ids)
+    if antes != despues:
+        cambio = {"orden": (antes, despues)}
+        registrar(db, super_admin, "galeria", datos.ids[0], ETIQUETA, "editar", cambio)
     db.commit()
     return listar(db, super_admin)
 

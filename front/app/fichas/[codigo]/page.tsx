@@ -100,7 +100,11 @@ export default async function Ficha({ params, searchParams }: Props) {
               ))}
             </dl>
             <div className="border-t border-borde px-6 py-4 sm:px-8">
-              <Descargas ruta={`/publico/fichas/${f.codigo}`} formatos={["pdf", "imagen"]} />
+              <Descargas
+                ruta={`/publico/fichas/${f.codigo}`}
+                formatos={["pdf", "imagen"]}
+                version={f.actualizada_en}
+              />
             </div>
             <p className="bg-fondo px-6 py-4 text-xs text-tenue sm:px-8">
               {t.ficha} {f.codigo}, {t.version} {f.version}. {t.actualizada}{" "}

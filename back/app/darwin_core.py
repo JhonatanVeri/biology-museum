@@ -24,6 +24,11 @@ TERMINOS = {
 EJEMPLAR = ("catalogNumber", "eventDate", "locality", "recordedBy", "basisOfRecord")
 
 
+def _celda(valor: str) -> str:
+    """Una hoja de cálculo ejecutaría como fórmula lo que empiece por estos caracteres."""
+    return f"'{valor}" if valor.startswith(("=", "+", "-", "@", "\t", "\r")) else valor
+
+
 def csv_de_taxones(db: Session) -> str:
     versiones = db.scalars(
         select(EspecieVersion)
@@ -43,5 +48,6 @@ def csv_de_taxones(db: Session) -> str:
         campos = [getattr(v, campo) for campo in TERMINOS.values()]
         ejemplar = [v.numero_catalogo, v.fecha_colecta, lugar_publico(v), v.colector]
         ejemplar.append("PreservedSpecimen" if v.numero_catalogo else "")
-        tabla.writerow([codigo, *campos, v.modificada_en.date().isoformat(), enlace, *ejemplar])
+        fila = [codigo, *campos, v.modificada_en.date().isoformat(), enlace, *ejemplar]
+        tabla.writerow([_celda(valor) for valor in fila])
     return salida.getvalue()

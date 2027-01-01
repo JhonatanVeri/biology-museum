@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "tipos": "next typegen && tsc --noEmit"
+    "tipos": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@clerk/localizations": "^4.30.0",
@@ -27,6 +28,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

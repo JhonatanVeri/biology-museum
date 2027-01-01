@@ -84,6 +84,13 @@ const es = {
   fallo: "No era esa.",
   noDisponible: "Esta página no está disponible",
   retirada: "Es posible que el museo la haya retirado del catálogo.",
+  errorTitulo: "No pudimos cargar esta página",
+  errorTexto: "Puede ser un problema de conexión. Intenta de nuevo.",
+  reintentar: "Reintentar",
+  sinFoto: "Sin fotografía",
+  navegacion: "Principal",
+  mapaError: "No pudimos cargar el mapa.",
+  glosarioResumen: "Las palabras que aparecen en las fichas del museo, explicadas sin tecnicismos.",
 };
 
 export type Textos = typeof es;
@@ -170,6 +177,13 @@ const en: Textos = {
   fallo: "Not that one.",
   noDisponible: "This page is not available",
   retirada: "The museum may have removed it from the catalog.",
+  errorTitulo: "We could not load this page",
+  errorTexto: "It may be a connection problem. Please try again.",
+  reintentar: "Try again",
+  sinFoto: "No photo",
+  navegacion: "Main",
+  mapaError: "We could not load the map.",
+  glosarioResumen: "The words used in the museum's records, explained in plain language.",
 };
 
 export const TEXTOS: Record<Idioma, Textos> = { es, en };

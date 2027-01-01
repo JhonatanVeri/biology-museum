@@ -18,7 +18,11 @@ def firmar(parametros: dict[str, object]) -> str:
 def permiso_de_subida() -> dict[str, object]:
     """El navegador sube la foto directo a Cloudinary; el secreto nunca sale del servidor."""
     config = get_config()
-    parametros = {"folder": CARPETA, "timestamp": int(time.time())}
+    parametros = {
+        "allowed_formats": "jpg,png,webp",
+        "folder": CARPETA,
+        "timestamp": int(time.time()),
+    }
     return {
         **parametros,
         "firma": firmar(parametros),

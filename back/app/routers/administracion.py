@@ -88,6 +88,15 @@ def cambiar_usuario(
 ) -> UsuarioSalida:
     if usuario_id == super_admin.id:
         raise HTTPException(409, "No puedes cambiar tu propia cuenta")
+    # Dos super admins quitándose el rol a la vez dejarían el sistema sin ninguno
+    activos = db.scalars(
+        select(Usuario.id)
+        .where(Usuario.rol == Rol.SUPER_ADMIN, Usuario.activo)
+        .order_by(Usuario.id)
+        .with_for_update()
+    ).all()
+    if super_admin.id not in activos:
+        raise HTTPException(403, "Ya no eres super admin")
     usuario = db.get(Usuario, usuario_id, with_for_update=True)
     if usuario is None:
         raise HTTPException(404, "No se encontró el usuario")
@@ -117,7 +126,7 @@ def ver_auditoria(
     db: DB,
     usuario: CualquierAdmin,
     entidad_id: uuid.UUID | None = None,
-    pagina: Annotated[int, Query(ge=1)] = 1,
+    pagina: Annotated[int, Query(ge=1, le=100_000)] = 1,
     por_pagina: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> PaginaAuditoria:
     """El super admin ve la de todos; cada admin, solo la suya."""

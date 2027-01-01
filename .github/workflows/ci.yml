@@ -29,6 +29,9 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - run: pip install pip-audit
+      # CVE-2026-137940 es de ImageMath, que no se usa, y aún no tiene versión corregida
+      - run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   front:
     runs-on: ubuntu-latest
@@ -40,7 +43,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run tipos
+      - run: npm test
       - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
 
   migraciones:
     # Se activa al crear la variable DESPLIEGUE=si y el secreto DATABASE_URL_DIRECTA
@@ -57,3 +62,10 @@ jobs:
       - run: alembic upgrade head
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECTA }}
+      # Publicar después de migrar: con el despliegue automático de Vercel apagado y sus Deploy
+      # Hooks en este secreto (uno por línea), el código nuevo nunca corre contra el esquema viejo
+      - name: Publicar en Vercel
+        env:
+          HOOKS: ${{ secrets.VERCEL_DEPLOY_HOOKS }}
+        run: |
+          for hook in $HOOKS; do curl --fail --silent --show-error -X POST "$hook"; done
