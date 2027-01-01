@@ -1,5 +1,7 @@
 """Reglas de las fichas: versiones, publicación, imágenes y papelera."""
 
+import hashlib
+import json
 import secrets
 import uuid
 from datetime import timedelta
@@ -15,6 +17,7 @@ from app.models import (
     Especie,
     EspecieVersion,
     Estado,
+    FotoGaleria,
     Imagen,
     Usuario,
     VersionImagen,
@@ -118,7 +121,12 @@ def crear(db: Session, usuario: Usuario, datos: ContenidoFicha) -> Especie:
 
 
 def editar(
-    db: Session, usuario: Usuario, especie: Especie, numero: int, datos: ContenidoFicha
+    db: Session,
+    usuario: Usuario,
+    especie: Especie,
+    numero: int,
+    datos: ContenidoFicha,
+    base: str | None = None,
 ) -> None:
     version = buscar_version(especie, numero)
     _editable(version)
@@ -126,6 +134,7 @@ def editar(
     cambios = {c: (antes[c], v) for c, v in datos.model_dump().items() if antes[c] != v}
     if not cambios:
         return
+    exigir_sin_cambios(base, antes)
     for campo, (_, nuevo) in cambios.items():
         setattr(version, campo, nuevo)
     _marcar(version, usuario)
@@ -178,7 +187,9 @@ def poner_imagen(
     _editable(version)
     if not cloudinary.es_nuestra(datos.public_id, datos.url):
         raise HTTPException(422, "La imagen no viene del Cloudinary del museo")
-    if db.scalar(select(Imagen.id).where(Imagen.public_id == datos.public_id)):
+    en_portada = select(FotoGaleria.id).where(FotoGaleria.public_id == datos.public_id)
+    usada = select(Imagen.id).where(Imagen.public_id == datos.public_id)
+    if db.scalar(usada) or db.scalar(en_portada):
         raise HTTPException(409, "Esa imagen ya está registrada")
     if datos.orden != 1 and not any(i.orden == 1 for i in version.imagenes):
         raise HTTPException(409, "Agrega primero la imagen principal")
@@ -225,7 +236,13 @@ def purgar(db: Session) -> dict[str, int]:
     borradas = pendientes = 0
     vencidas = select(Especie).where(Especie.eliminada_en < limite).order_by(Especie.eliminada_en)
     for especie in db.scalars(vencidas.limit(20).with_for_update(skip_locked=True)).all():
-        fotos = db.scalars(select(Imagen.public_id).where(Imagen.especie_id == especie.id)).all()
+        # Una foto que también está en la portada no se borra de Cloudinary
+        fotos = db.scalars(
+            select(Imagen.public_id).where(
+                Imagen.especie_id == especie.id,
+                Imagen.public_id.not_in(select(FotoGaleria.public_id)),
+            )
+        ).all()
         # Si Cloudinary falla se deja para mañana: borrar la ficha perdería el rastro de la foto
         if fotos and not (
             get_config().cloudinary_listo and all(cloudinary.borrar(f) for f in fotos)
@@ -242,13 +259,33 @@ def purgar(db: Session) -> dict[str, int]:
     return {"borradas": borradas, "pendientes": pendientes}
 
 
+# Los únicos estados con los que se publica el lugar de colecta, sin tildes y en minúsculas
+SIN_RIESGO = frozenset(
+    ("preocupacion menor", "lc", "casi amenazada", "nt", "least concern", "near threatened")
+)
+
+
 def lugar_publico(v: EspecieVersion) -> str:
-    """De una especie amenazada no se publica dónde se colectó: ayudaría a capturarla."""
-    estado = v.estado_conservacion.lower()
-    amenazada = (
-        estado.strip() in ("vu", "en", "cr") or "vulnerable" in estado or "peligro" in estado
-    )
-    return "" if amenazada else v.lugar_colecta
+    """De una especie amenazada no se publica dónde se colectó: ayudaría a capturarla.
+
+    El estado es texto libre, así que ante la duda (vacío o desconocido) no se publica.
+    """
+    estado = v.estado_conservacion.strip().lower()
+    plano = estado.translate(str.maketrans(CON_TILDE, SIN_TILDE))
+    return v.lugar_colecta if plano in SIN_RIESGO else ""
+
+
+def huella(datos: object) -> str:
+    """Identifica un contenido, para saber si cambió desde que alguien lo abrió."""
+    texto = json.dumps(datos, sort_keys=True, default=str)
+    return hashlib.sha256(texto.encode()).hexdigest()[:16]
+
+
+def exigir_sin_cambios(base: str | None, actual: object) -> None:
+    if base is not None and base != huella(actual):
+        raise HTTPException(
+            409, "Otra persona cambió esto. Copia lo que escribiste y recarga la página"
+        )
 
 
 def ubicacion(v: EspecieVersion) -> str:

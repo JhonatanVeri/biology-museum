@@ -81,5 +81,6 @@ def quitar(foto_id: uuid.UUID, db: DB, super_admin: SuperAdmin) -> list[FotoGale
     db.delete(foto)
     db.commit()
     # Si Cloudinary falla solo queda un archivo sin usar; la foto ya no se muestra
-    cloudinary.borrar(public_id)
+    if not db.scalar(select(Imagen.id).where(Imagen.public_id == public_id)):
+        cloudinary.borrar(public_id)
     return listar(db, super_admin)

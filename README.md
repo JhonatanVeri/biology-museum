@@ -89,8 +89,9 @@ cambio puede tardar eso en verse. El mapa del sitio está en `/sitemap.xml`.
 ## El ejemplar en el museo
 
 Cada ficha puede decir en qué sala y vitrina está (los recorridos la muestran) y los datos de colecta.
-El lugar de colecta de una especie amenazada no se publica. La ficha ofrece un mapa de los registros
-de la especie en [GBIF](https://www.gbif.org), que solo se carga al abrirlo.
+El lugar de colecta solo se publica si el estado de conservación es «Preocupación menor» o «Casi
+amenazada». La ficha ofrece un mapa de los registros de la especie en [GBIF](https://www.gbif.org), que
+solo se carga al abrirlo.
 
 ## Público: inglés, texto sencillo y sin internet
 

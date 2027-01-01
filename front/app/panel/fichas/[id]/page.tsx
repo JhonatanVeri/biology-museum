@@ -93,7 +93,11 @@ export default function Ficha() {
             boton="Guardar cambios"
             bloqueado={version.estado === "antigua"}
             guardando={ocupado}
-            guardar={(cuerpo) => accion.mutate({ ruta, metodo: "PUT", cuerpo })}
+            guardar={async (cuerpo, base) => {
+              const destino = base ? `${ruta}?base=${base}` : ruta;
+              const nueva = await accion.mutateAsync({ ruta: destino, metodo: "PUT", cuerpo });
+              return nueva.versiones.find((v) => v.numero === version.numero)?.huella;
+            }}
           />
           <p role="status" className="-mt-2 text-sm font-semibold text-biologia empty:hidden">
             {guardada && "Cambios guardados."}

@@ -27,7 +27,7 @@ export default function Nueva() {
       </p>
       <Falla error={crear.error} />
       <FormularioFicha
-        guardar={crear.mutate}
+        guardar={(datos) => crear.mutate(datos)}
         guardando={crear.isPending || crear.isSuccess}
         boton="Crear borrador"
       />
